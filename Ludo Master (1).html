@@ -1,0 +1,3479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b3b75">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Ludo Master</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue-bg: #0c4487;
+    --blue-deep: #06254d;
+    --blue-panel: #0e356e;
+    --blue-box: #0a2550;
+    --gold-a: #ffe67a;
+    --gold-b: #f5b921;
+    --gold-c: #b87a00;
+    --gold-edge: #ffda5e;
+    --cyan-a: #3ecbff;
+    --cyan-b: #1077c7;
+    --green-a: #7ce828;
+    --green-b: #2fa80f;
+    --purple-ring: #7c3aed;
+
+    --red: #e81e25;
+    --red-d: #9c0e14;
+    --green: #16a944;
+    --green-d: #0b6d29;
+    --yellow: #f6ce0e;
+    --yellow-d: #b58d00;
+    --blue: #1890d5;
+    --blue-d: #0b568a;
+
+    --board-bg: #ffffff;
+    --board-grid: #b7c4d8;
+    --safe-tint: #eef4fc;
+  }
+
+  body.theme-emerald {
+    --blue-bg: #0f5137;
+    --blue-deep: #06291b;
+    --blue-panel: #0d402c;
+    --blue-box: #07291c;
+    --board-bg: #f6fcf8;
+    --board-grid: #b3cfb9;
+    --safe-tint: #e2f5e8;
+  }
+  body.theme-royal {
+    --blue-bg: #321669;
+    --blue-deep: #170838;
+    --blue-panel: #2b1359;
+    --blue-box: #1b0a3d;
+    --board-bg: #fffdf8;
+    --board-grid: #cfc4e3;
+    --safe-tint: #f1eafb;
+  }
+  body.theme-wood {
+    --blue-bg: #542f16;
+    --blue-deep: #261306;
+    --blue-panel: #452510;
+    --blue-box: #2b1608;
+    --board-bg: #f5e5c6;
+    --board-grid: #c2a06c;
+    --safe-tint: #ead0a1;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: "Trebuchet MS", "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
+    background: var(--blue-deep);
+    color: #fff;
+  }
+
+  /* Authentic Ludo Master Blue Geometric Tile Background */
+  .bg-tiles {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background-color: var(--blue-bg);
+    background-image:
+      radial-gradient(circle at 50% 35%, rgba(255,255,255,0.13) 0%, transparent 60%),
+      linear-gradient(135deg, rgba(255,255,255,0.06) 25%, transparent 25%),
+      linear-gradient(225deg, rgba(255,255,255,0.06) 25%, transparent 25%),
+      linear-gradient(45deg, rgba(0,0,0,0.12) 25%, transparent 25%),
+      linear-gradient(315deg, rgba(0,0,0,0.12) 25%, var(--blue-bg) 25%);
+    background-size: 100% 100%, 56px 56px, 56px 56px, 56px 56px, 56px 56px;
+    background-position: 0 0, 28px 0, 28px 0, 0 0, 0 0;
+  }
+
+  #fxCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 120;
+  }
+
+  .screen {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .screen.active { display: flex; }
+
+  /* ===== 1. YELLOW SPLASH SCREEN (Like Ludo Master 2) ===== */
+  #splashScreen {
+    background: #fff212;
+    gap: 24px;
+    padding: 20px;
+  }
+  .splash-logo {
+    width: min(290px, 80vw);
+    animation: popIn 0.55s cubic-bezier(0.2, 1.35, 0.4, 1);
+  }
+  @keyframes popIn {
+    from { transform: scale(0.75); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .loader-dots {
+    position: relative;
+    width: 58px;
+    height: 58px;
+    animation: ringSpin 1.35s linear infinite;
+  }
+  @keyframes ringSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .s-dot {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.22);
+  }
+  .s-dot.d1 { top: 0; left: 50%; transform: translateX(-50%); background: #1890d5; }
+  .s-dot.d2 { right: 0; top: 50%; transform: translateY(-50%); background: #f59e0b; }
+  .s-dot.d3 { bottom: 0; left: 50%; transform: translateX(-50%); background: #16a944; }
+  .s-dot.d4 { left: 0; top: 50%; transform: translateY(-50%); background: #e81e25; }
+
+  /* ===== 2. HOME SCREEN (Ludo Master 2 Layout) ===== */
+  #homeScreen {
+    justify-content: space-between;
+    padding: max(10px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+  }
+
+  .lm-header {
+    width: 100%;
+    max-width: 460px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .lvl-badge {
+    width: 40px;
+    height: 44px;
+    background: linear-gradient(180deg, #ffe266, #d48900);
+    border: 2.5px solid #fff;
+    border-radius: 10px 10px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    font-weight: 900;
+    color: #2e1800;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .lvl-badge small { font-size: 8px; letter-spacing: 0.4px; }
+  .lvl-badge span { font-size: 16px; }
+
+  .res-pills {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    justify-content: center;
+  }
+  .res-pill {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(5, 22, 48, 0.85);
+    border: 2px solid var(--gold-b);
+    border-radius: 999px;
+    padding: 3px 11px 3px 5px;
+    font-size: 13px;
+    font-weight: 900;
+    color: #fff6cf;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.45);
+  }
+  .res-ico {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+  }
+  .res-ico.gem { background: linear-gradient(180deg, #67e8f9, #0284c7); }
+  .res-ico.star { background: linear-gradient(180deg, #fef08a, #d97706); color: #361e00; }
+
+  .gear-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2.5px solid #fff;
+    background: linear-gradient(180deg, #ffe266, #d98200);
+    color: #361e00;
+    font-size: 20px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #7a4600, 0 6px 12px rgba(0,0,0,0.38);
+    padding: 0;
+    flex-shrink: 0;
+  }
+  .gear-btn:active { transform: translateY(2px); }
+
+  .home-body {
+    width: 100%;
+    max-width: 410px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    margin: auto 0;
+    padding: 4px 0;
+  }
+
+  .home-logo {
+    width: min(295px, 80vw);
+    filter: drop-shadow(0 10px 16px rgba(0,0,0,0.5));
+  }
+
+  /* Gold-Framed Menu Buttons (Exact Ludo Master 2 vibe) */
+  .lm-menu {
+    width: 100%;
+    max-width: 332px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .lm-btn {
+    position: relative;
+    width: 100%;
+    border: 3.5px solid var(--gold-edge);
+    border-radius: 16px;
+    background: linear-gradient(180deg, #1b4d94 0%, #0b2654 100%);
+    box-shadow: 0 5px 0 #694300, 0 10px 18px rgba(0,0,0,0.45), inset 0 2px 0 rgba(255,255,255,0.25);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    color: #fff;
+    text-align: left;
+    transition: transform 0.1s ease;
+  }
+  .lm-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #694300, 0 4px 10px rgba(0,0,0,0.4);
+  }
+  .lm-btn-badge {
+    width: 48px;
+    height: 44px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    border: 2px solid rgba(255,255,255,0.75);
+    box-shadow: inset 0 2px 4px rgba(255,255,255,0.3);
+    flex-shrink: 0;
+  }
+  .lm-btn-badge.b1 { background: linear-gradient(180deg, #38bdf8, #0369a1); }
+  .lm-btn-badge.b2 { background: linear-gradient(180deg, #facc15, #ca8a04); }
+  .lm-btn-badge.b3 { background: linear-gradient(180deg, #4ade80, #15803d); }
+  .lm-btn-badge.b4 { background: linear-gradient(180deg, #f472b6, #be185d); }
+
+  .lm-btn-txt {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .lm-btn-title {
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    color: #fff6cf;
+    text-shadow: 0 2px 0 #071b38;
+    line-height: 1.1;
+  }
+  .lm-btn-sub {
+    font-size: 11px;
+    font-weight: 700;
+    color: #93c5fd;
+  }
+
+  /* Bottom 4-Tab Ornate Bar */
+  .lm-footer {
+    width: 100%;
+    max-width: 300px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .lm-tab {
+    background: linear-gradient(180deg, rgba(16, 48, 96, 0.92), rgba(7, 24, 52, 0.95));
+    border: 2px solid var(--gold-b);
+    border-radius: 13px;
+    padding: 7px 4px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    color: #ffe899;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.35);
+    position: relative;
+  }
+  .lm-tab:active { transform: scale(0.95); }
+  .lm-tab .tico { font-size: 19px; line-height: 1; }
+  .tab-dot {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ef4444;
+    border: 2px solid #fff;
+    display: none;
+  }
+  .tab-dot.show { display: block; }
+
+  /* ===== 3. GAMEPLAY SCREEN (Exact Ludo Master 2 Layout) ===== */
+  #gameScreen {
+    justify-content: center;
+    padding: max(8px, env(safe-area-inset-top)) 6px max(10px, env(safe-area-inset-bottom));
+    overflow: hidden;
+  }
+
+  .play-stage {
+    width: 100%;
+    max-width: 500px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .pod-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 4px;
+    flex-shrink: 0;
+  }
+
+  /* Ludo Master Framed Player + Dice Pod */
+  .lm-pod {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 7px;
+    border-radius: 14px;
+    background: rgba(6, 28, 60, 0.88);
+    border: 2.5px solid rgba(255, 218, 94, 0.45);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.42);
+    transition: border-color 0.2s, box-shadow 0.2s, opacity 0.2s;
+    position: relative;
+  }
+  .lm-pod.right { flex-direction: row-reverse; }
+  .lm-pod.off { opacity: 0; pointer-events: none; }
+  .lm-pod.turn {
+    border-color: #ffe67a;
+    box-shadow: 0 0 0 2px rgba(255,214,68,0.5), 0 0 18px rgba(255,214,68,0.5);
+  }
+
+  .lm-badge {
+    min-width: 52px;
+    padding: 2px 4px;
+    height: 46px;
+    border-radius: 11px;
+    border: 2.5px solid #ffda5e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 2px 3px rgba(255,255,255,0.35);
+    flex-shrink: 0;
+    position: relative;
+  }
+  .lm-badge-lbl {
+    font-size: 9px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.65);
+    max-width: 40px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .lm-badge-stat {
+    font-size: 9px;
+    font-weight: 900;
+    color: #fef08a;
+    white-space: nowrap;
+  }
+  .rank-tag {
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    background: #ffce32;
+    color: #2b1700;
+    font-size: 9px;
+    font-weight: 900;
+    padding: 1px 5px;
+    border-radius: 999px;
+    border: 1.5px solid #fff;
+  }
+
+  /* Glossy White 3D Dice Container */
+  .lm-dice {
+    position: relative;
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    border: 2.5px solid #cfd8e8;
+    background: linear-gradient(145deg, #ffffff 0%, #e9edf5 72%, #ccd4e2 100%);
+    box-shadow: 0 4px 0 #8a97ad, 0 6px 12px rgba(0,0,0,0.42), inset 0 2px 2px #fff;
+    display: grid;
+    place-items: center;
+    cursor: default;
+    padding: 0;
+    flex-shrink: 0;
+  }
+  .lm-dice.dim { opacity: 0.42; }
+  .lm-dice.ready {
+    cursor: pointer;
+    border-color: #ffe67a;
+    box-shadow: 0 0 0 2.5px rgba(255,222,79,0.85), 0 4px 0 #b87a00, 0 0 16px rgba(255,222,79,0.8);
+    animation: dPulse 1.05s ease-in-out infinite;
+  }
+  .lm-dice.rolling {
+    animation: dSpin 0.34s linear infinite;
+  }
+  @keyframes dPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.07); }
+  }
+  @keyframes dSpin {
+    0% { transform: rotate(0deg) scale(1.06); }
+    25% { transform: rotate(90deg) scale(0.94); }
+    50% { transform: rotate(180deg) scale(1.08); }
+    75% { transform: rotate(270deg) scale(0.94); }
+    100% { transform: rotate(360deg) scale(1.06); }
+  }
+
+  .die-arrow {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #ffe63b;
+    font-size: 22px;
+    line-height: 1;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.75);
+    display: none;
+    pointer-events: none;
+    z-index: 30;
+  }
+  .lm-dice.ready .die-arrow { display: block; }
+  .pod-row.top .die-arrow { bottom: -25px; animation: arrUp 0.65s ease-in-out infinite; }
+  .pod-row.bottom .die-arrow { top: -25px; animation: arrDn 0.65s ease-in-out infinite; }
+  @keyframes arrUp { 0%,100%{transform:translate(-50%,0);} 50%{transform:translate(-50%,-6px);} }
+  @keyframes arrDn { 0%,100%{transform:translate(-50%,0);} 50%{transform:translate(-50%,6px);} }
+
+  .d-grid {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    padding: 2px;
+  }
+  .d-pip {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #1b2230;
+    align-self: center;
+    justify-self: center;
+    opacity: 0;
+  }
+  .d-pip.on { opacity: 1; }
+  .d-pip.hot { background: #dc2626; }
+
+  .six-strip {
+    display: flex;
+    gap: 2px;
+    justify-content: center;
+    margin-top: 2px;
+  }
+  .sx {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.25);
+  }
+  .sx.on { background: #ef4444; box-shadow: 0 0 4px #ef4444; }
+
+  /* ===== BOARD ===== */
+  .board-frame {
+    position: relative;
+    width: min(98vw, 492px, calc(100vh - 182px));
+    aspect-ratio: 1 / 1;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 3px solid var(--gold-b);
+    box-shadow: 0 18px 34px rgba(0,0,0,0.55);
+    overflow: visible;
+    flex-shrink: 0;
+  }
+  .board-frame.shake { animation: bShake 0.34s ease; }
+  @keyframes bShake {
+    0%,100%{transform:translate(0,0);}
+    25%{transform:translate(-4px,3px);}
+    50%{transform:translate(4px,-3px);}
+    75%{transform:translate(-3px,-2px);}
+  }
+  #boardSvg { width: 100%; height: 100%; display: block; border-radius: 7px; overflow: hidden; }
+  .tok-layer { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+
+  .pin {
+    position: absolute;
+    width: 6.9%;
+    height: 7.6%;
+    transform: translate(-50%, -52%);
+    transition: left 0.15s cubic-bezier(0.25, 0.9, 0.35, 1.15), top 0.15s cubic-bezier(0.25, 0.9, 0.35, 1.15);
+    pointer-events: none;
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pin.movable {
+    pointer-events: auto;
+    cursor: pointer;
+    z-index: 26;
+    animation: pinHop 0.6s ease-in-out infinite;
+  }
+  .pin.movable::after {
+    content: "";
+    position: absolute;
+    bottom: -4%;
+    left: 50%;
+    width: 96%;
+    aspect-ratio: 1 / 1;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    border: 2.5px dashed #1e1b4b;
+    box-shadow: 0 0 0 2px #ffde38;
+    animation: ringRot 2s linear infinite;
+  }
+  .pin.done { transform: translate(-50%, -50%) scale(0.7); opacity: 0.92; }
+  .home-cnt-badge {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    min-width: 22px;
+    height: 22px;
+    padding: 0 4px;
+    border-radius: 999px;
+    border: 2px solid #ffffff;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+    pointer-events: none;
+    z-index: 20;
+  }
+  @keyframes pinHop {
+    0%,100%{transform:translate(-50%,-52%) scale(1.04);}
+    50%{transform:translate(-50%,-70%) scale(1.14);}
+  }
+  @keyframes ringRot {
+    from{transform:translateX(-50%) rotate(0deg);}
+    to{transform:translateX(-50%) rotate(360deg);}
+  }
+  .pin svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 3px 3px rgba(0,0,0,0.42));
+  }
+  .pin-cnt {
+    position: absolute;
+    top: -4px;
+    right: -5px;
+    min-width: 15px;
+    height: 15px;
+    border-radius: 999px;
+    background: #0a2550;
+    border: 1.5px solid #ffda5e;
+    color: #ffda5e;
+    font-size: 9px;
+    font-weight: 900;
+    display: grid;
+    place-items: center;
+    padding: 0 2px;
+  }
+
+  .callout {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) scale(0.7);
+    background: linear-gradient(180deg, #ffe76e, #f59e0b);
+    color: #2c1700;
+    border: 3px solid #fff;
+    border-radius: 999px;
+    padding: 6px 18px;
+    font-size: 16px;
+    font-weight: 900;
+    box-shadow: 0 10px 22px rgba(0,0,0,0.45);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 40;
+    transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.2, 1.35, 0.4, 1);
+    white-space: nowrap;
+  }
+  .callout.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+  /* Bottom Bar in Game (Ludo Master Back Button + Status) */
+  .game-bottom-bar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6px;
+    flex-shrink: 0;
+  }
+  .mini-round {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 2.5px solid #fff;
+    background: linear-gradient(180deg, #ffe266, #d98200);
+    color: #2b1800;
+    font-size: 17px;
+    font-weight: 900;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #7a4600, 0 5px 10px rgba(0,0,0,0.35);
+    padding: 0;
+  }
+  .mini-round:active { transform: translateY(2px); }
+  .hint-pill {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #fef3c7;
+    background: rgba(6, 26, 56, 0.72);
+    border: 1.5px solid rgba(255, 218, 94, 0.4);
+    border-radius: 999px;
+    padding: 4px 12px;
+    max-width: 68%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ===== ORNATE LUDO MASTER DIALOGS ===== */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 14, 34, 0.78);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 80;
+  }
+  .modal-bg.open { display: flex; }
+
+  .lm-dialog {
+    width: 100%;
+    max-width: 380px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #13448c 0%, #092450 100%);
+    border: 4px solid var(--gold-edge);
+    border-radius: 22px;
+    padding: 16px;
+    box-shadow: 0 0 0 3px #4c1d95, 0 22px 46px rgba(0,0,0,0.62);
+    position: relative;
+  }
+  .lm-dhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .lm-dtitle {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 900;
+    color: #ffe67a;
+    text-shadow: 0 2px 0 #071b38;
+  }
+  .lm-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    background: linear-gradient(180deg, #ef4444, #b91c1c);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #7f1d1d;
+    display: grid;
+    place-items: center;
+  }
+
+  /* Glossy Cyan Mode Buttons (Like Ludo Master 2) */
+  .cyan-btn {
+    width: 100%;
+    border: 3px solid #d8f3ff;
+    border-radius: 14px;
+    background: linear-gradient(180deg, var(--cyan-a), var(--cyan-b));
+    box-shadow: 0 5px 0 #074578, inset 0 2px 0 rgba(255,255,255,0.45);
+    color: #fff;
+    font-size: 19px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    padding: 13px;
+    cursor: pointer;
+    text-shadow: 0 2px 0 #063d6b;
+    margin-bottom: 10px;
+  }
+  .cyan-btn:active { transform: translateY(3px); }
+
+  /* Player Seat Rows inside Dark Box */
+  .lm-seats {
+    background: var(--blue-box);
+    border: 2px solid rgba(255,218,94,0.4);
+    border-radius: 14px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+  .lm-seat {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.08);
+    border: 1.5px solid rgba(255,255,255,0.16);
+    border-radius: 10px;
+    padding: 6px 8px;
+  }
+  .lm-seat.off { opacity: 0.32; }
+  .lm-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: #22c55e;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 900;
+    display: grid;
+    place-items: center;
+    border: 1.5px solid #fff;
+    flex-shrink: 0;
+  }
+  .lm-seat.off .lm-check { background: #475569; }
+  .lm-sdot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    flex-shrink: 0;
+  }
+  .lm-sinput {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    outline: none;
+  }
+  .lm-stype {
+    border: 1.5px solid #fff;
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 10.5px;
+    font-weight: 900;
+    background: #2563eb;
+    color: #fff;
+    cursor: pointer;
+  }
+  .lm-stype.bot { background: #7c3aed; }
+
+  .pcount-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+    margin-bottom: 12px;
+  }
+  .pcount-btn {
+    border: 2.5px solid #c7eeff;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #3ecbff, #1077c7);
+    color: #fff;
+    font-size: 18px;
+    font-weight: 900;
+    padding: 9px 4px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #074578;
+    opacity: 0.65;
+  }
+  .pcount-btn.sel {
+    opacity: 1;
+    border-color: #ffe67a;
+    background: linear-gradient(180deg, #7ce828, #2fa80f);
+    box-shadow: 0 4px 0 #1b6907, 0 0 12px rgba(124,232,40,0.45);
+  }
+
+  .action-pair {
+    display: grid;
+    grid-template-columns: 76px 1fr;
+    gap: 10px;
+  }
+  .gold-back-btn {
+    border: 2.5px solid #fff;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #ffe266, #d98200);
+    color: #2b1800;
+    font-size: 20px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #7a4600;
+  }
+  .green-play-btn {
+    border: 3px solid #fff;
+    border-radius: 14px;
+    background: linear-gradient(180deg, var(--green-a), var(--green-b));
+    color: #fff;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    padding: 11px;
+    cursor: pointer;
+    text-shadow: 0 2px 0 #185c06;
+    box-shadow: 0 4px 0 #185c06;
+  }
+  .green-play-btn:active, .gold-back-btn:active { transform: translateY(2px); }
+
+  /* Settings, Themes, Daily Check-in, Achievements, Rules */
+  .s-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 2px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    font-size: 13.5px;
+    font-weight: 800;
+  }
+  .s-item:last-of-type { border-bottom: none; }
+  .sw {
+    width: 48px;
+    height: 26px;
+    border-radius: 999px;
+    background: #475569;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.16s;
+  }
+  .sw::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.16s;
+  }
+  .sw.on { background: #22c55e; }
+  .sw.on::after { transform: translateX(22px); }
+
+  .t-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+    margin: 6px 0 12px;
+  }
+  .t-opt {
+    border: 2.5px solid rgba(255,255,255,0.28);
+    border-radius: 12px;
+    background: rgba(5, 22, 48, 0.72);
+    color: #fff;
+    padding: 9px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .t-opt.sel { border-color: #ffe67a; background: rgba(24, 144, 213, 0.35); }
+  .t-sw { width: 24px; height: 24px; border-radius: 7px; border: 2px solid #fff; flex-shrink: 0; }
+
+  .checkin-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 8px 0 14px;
+  }
+  .day-card {
+    background: rgba(5, 22, 48, 0.75);
+    border: 2px solid rgba(255,218,94,0.35);
+    border-radius: 12px;
+    padding: 8px 4px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 900;
+  }
+  .day-card.claimed { border-color: #22c55e; background: rgba(22, 163, 74, 0.28); }
+  .day-card.today { border-color: #ffe67a; box-shadow: 0 0 12px rgba(255,230,122,0.5); }
+  .day-card .dico { font-size: 18px; margin: 2px 0; }
+
+  .ach-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ach-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(5, 22, 48, 0.75);
+    border: 2px solid rgba(255,255,255,0.16);
+    border-radius: 12px;
+    padding: 9px 10px;
+  }
+  .ach-row.done { border-color: #ffe67a; background: rgba(234, 179, 8, 0.16); }
+
+  .podium-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 10px 0 14px;
+  }
+  .pod-win {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(5, 22, 48, 0.78);
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 12px;
+    padding: 9px 12px;
+  }
+  .pod-win.first { border-color: #ffe67a; background: rgba(245, 185, 33, 0.24); }
+
+  .rules-ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    line-height: 1.48;
+    color: #e2ecff;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  /* ===== TOP-STORE UX POLISH ===== */
+  .resume-btn {
+    width: 100%;
+    border: 3px solid #ffe67a;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #22c55e, #15803d);
+    box-shadow: 0 5px 0 #0d5025, 0 0 18px rgba(34,197,94,0.45);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 0.7px;
+    padding: 10px 14px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-shadow: 0 2px 0 #0d5025;
+  }
+  .resume-btn.show { display: flex; }
+  .resume-btn:active { transform: translateY(2px); }
+
+  .turn-timer-track {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: -5px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(0,0,0,0.45);
+    overflow: hidden;
+    display: none;
+  }
+  .lm-pod.turn .turn-timer-track { display: block; }
+  .turn-timer-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #4ade80, #fde047);
+    border-radius: 999px;
+    transition: width 0.2s linear, background 0.2s ease;
+  }
+  .turn-timer-fill.warn {
+    background: linear-gradient(90deg, #f97316, #ef4444);
+  }
+
+  .roll-hist {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: 2px;
+    justify-content: center;
+  }
+  .rh-dot {
+    min-width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.18);
+    color: #e2ecff;
+    font-size: 9px;
+    font-weight: 900;
+    display: grid;
+    place-items: center;
+    line-height: 1;
+  }
+  .rh-dot.six {
+    background: #ef4444;
+    color: #fff;
+    box-shadow: 0 0 4px rgba(239,68,68,0.8);
+  }
+
+  .dest-ring {
+    position: absolute;
+    width: 6.4%;
+    height: 6.4%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 2.5px solid #22c55e;
+    background: rgba(34, 197, 94, 0.22);
+    box-shadow: 0 0 10px rgba(34, 197, 94, 0.75);
+    pointer-events: none;
+    z-index: 6;
+    animation: destPulse 0.9s ease-in-out infinite;
+  }
+  .dest-ring.cut-warn {
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.28);
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.85);
+  }
+  @keyframes destPulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(0.86); opacity: 0.72; }
+    50% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+  }
+
+  .float-pts {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font-size: 13px;
+    font-weight: 900;
+    color: #fff;
+    background: rgba(10, 37, 80, 0.9);
+    border: 2px solid #ffe67a;
+    border-radius: 999px;
+    padding: 2px 8px;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 45;
+    animation: floatUp 0.95s ease-out forwards;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.65);
+  }
+  @keyframes floatUp {
+    0% { transform: translate(-50%, -20%) scale(0.75); opacity: 0; }
+    18% { transform: translate(-50%, -65%) scale(1.08); opacity: 1; }
+    100% { transform: translate(-50%, -185%) scale(0.95); opacity: 0; }
+  }
+
+  .emoji-bubble {
+    position: absolute;
+    z-index: 50;
+    background: #fff;
+    color: #111;
+    border: 2.5px solid #ffe67a;
+    border-radius: 999px;
+    padding: 2px 7px;
+    font-size: 20px;
+    line-height: 1.2;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.45);
+    pointer-events: none;
+    animation: emojiPop 1.45s cubic-bezier(0.2, 1.35, 0.4, 1) forwards;
+  }
+  .pod-row.top .emoji-bubble { bottom: -32px; left: 50%; }
+  .pod-row.bottom .emoji-bubble { top: -32px; left: 50%; }
+  @keyframes emojiPop {
+    0% { transform: translate(-50%, 6px) scale(0.3); opacity: 0; }
+    15% { transform: translate(-50%, 0) scale(1.15); opacity: 1; }
+    78% { transform: translate(-50%, -4px) scale(1); opacity: 1; }
+    100% { transform: translate(-50%, -14px) scale(0.7); opacity: 0; }
+  }
+
+  .emoji-tray {
+    position: absolute;
+    bottom: 50px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.9);
+    background: linear-gradient(180deg, #13448c, #092450);
+    border: 2.5px solid var(--gold-edge);
+    border-radius: 999px;
+    padding: 5px 8px;
+    display: none;
+    align-items: center;
+    gap: 4px;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.55);
+    z-index: 60;
+    opacity: 0;
+    transition: opacity 0.14s ease, transform 0.14s ease;
+  }
+  .emoji-tray.open {
+    display: flex;
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+  .em-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255,255,255,0.12);
+    font-size: 19px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    transition: transform 0.1s;
+  }
+  .em-btn:active { transform: scale(1.25); background: rgba(255,230,122,0.35); }
+  .game-bottom-wrap { position: relative; width: 100%; }
+  .game-right-btns { display: flex; align-items: center; gap: 6px; }
+
+
+  /* ===== HANDCRAFTED ROYAL TABLETOP REDESIGN ===== */
+  :root {
+    --font-display: "Fredoka", "Segoe UI", system-ui, sans-serif;
+    --font-ui: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+    --brass-hi: #ffe8a3;
+    --brass-mid: #d9a441;
+    --brass-lo: #8f6218;
+    --card-glass: rgba(11, 25, 52, 0.78);
+    --card-border: rgba(232, 191, 108, 0.42);
+    --red: #d92b3a;
+    --red-d: #8b1320;
+    --green: #149e52;
+    --green-d: #0a5f31;
+    --yellow: #ebb816;
+    --yellow-d: #9e7306;
+    --blue: #1982d1;
+    --blue-d: #0c4d84;
+    --board-bg: #faf7f0;
+    --board-grid: #d4cdbd;
+    --safe-tint: #eef1ea;
+  }
+
+  body.theme-emerald {
+    --blue-bg: #0c3d2d;
+    --blue-deep: #051c14;
+    --card-glass: rgba(7, 36, 26, 0.80);
+    --board-bg: #f6f8f4;
+    --board-grid: #c2cfc4;
+    --safe-tint: #e2eee5;
+  }
+  body.theme-royal {
+    --blue-bg: #26144d;
+    --blue-deep: #120829;
+    --card-glass: rgba(24, 12, 50, 0.82);
+    --board-bg: #fbf8f3;
+    --board-grid: #d2c8df;
+    --safe-tint: #efeaf6;
+  }
+  body.theme-wood {
+    --blue-bg: #452815;
+    --blue-deep: #1f1108;
+    --card-glass: rgba(41, 23, 12, 0.82);
+    --board-bg: #f4e7ce;
+    --board-grid: #c6ab80;
+    --safe-tint: #e8d3ad;
+  }
+
+  html, body {
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Rich Velvet Spotlight Background (No flat template grid) */
+  .bg-tiles {
+    background-color: var(--blue-deep);
+    background-image:
+      radial-gradient(ellipse 85% 65% at 50% 22%, rgba(92, 152, 240, 0.24) 0%, transparent 65%),
+      radial-gradient(ellipse 60% 45% at 50% 92%, rgba(217, 164, 65, 0.14) 0%, transparent 65%),
+      radial-gradient(circle at 20% 40%, rgba(255,255,255,0.03) 0%, transparent 35%),
+      linear-gradient(165deg, var(--blue-bg) 0%, var(--blue-deep) 100%);
+    background-size: 100% 100%;
+  }
+  .bg-tiles::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255,232,163,0.065) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: radial-gradient(circle at 50% 50%, black 20%, transparent 85%);
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, black 20%, transparent 85%);
+    pointer-events: none;
+  }
+
+  /* Sleek Royal Splash Screen (replaces harsh neon yellow) */
+  #splashScreen {
+    background: radial-gradient(circle at 50% 42%, #173f7a 0%, #091c3b 72%, #050f21 100%);
+    gap: 28px;
+  }
+  .splash-logo {
+    filter: drop-shadow(0 18px 30px rgba(0,0,0,0.65));
+  }
+  .s-dot {
+    width: 13px;
+    height: 13px;
+    box-shadow: 0 0 12px currentColor, 0 2px 5px rgba(0,0,0,0.35);
+  }
+  .s-dot.d1 { background: #38bdf8; color: #38bdf8; }
+  .s-dot.d2 { background: #fbbf24; color: #fbbf24; }
+  .s-dot.d3 { background: #34d399; color: #34d399; }
+  .s-dot.d4 { background: #fb7185; color: #fb7185; }
+
+  /* Refined Header Gear Button */
+  .gear-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    border: 1.5px solid var(--card-border);
+    background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.04));
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: var(--brass-hi);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.22);
+    font-size: 19px;
+    transition: transform 0.14s ease, border-color 0.14s ease;
+  }
+  .gear-btn:hover { border-color: rgba(255,232,163,0.75); }
+  .gear-btn:active { transform: translateY(2px) scale(0.96); }
+
+  /* Crafted Menu Buttons (Glass + Subtle Brass Rim + Gloss Highlight) */
+  .lm-menu {
+    max-width: 344px;
+    gap: 11px;
+  }
+  .lm-btn {
+    border: 1.5px solid rgba(232, 191, 108, 0.36);
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(28, 59, 112, 0.88) 0%, rgba(12, 29, 61, 0.94) 100%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow:
+      0 8px 20px rgba(0,0,0,0.38),
+      0 2px 0 rgba(143, 98, 24, 0.65),
+      inset 0 1px 0 rgba(255,255,255,0.20);
+    padding: 11px 14px;
+    overflow: hidden;
+    transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .lm-btn::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 46%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.09), transparent);
+    pointer-events: none;
+  }
+  .lm-btn::after {
+    content: "›";
+    font-family: var(--font-display);
+    font-size: 24px;
+    color: rgba(255, 232, 163, 0.65);
+    line-height: 1;
+    padding-right: 2px;
+  }
+  .lm-btn:hover {
+    border-color: rgba(255, 232, 163, 0.72);
+    transform: translateY(-1px);
+  }
+  .lm-btn:active {
+    transform: translateY(2px) scale(0.99);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+  }
+  .lm-btn-badge {
+    width: 48px;
+    height: 46px;
+    border-radius: 13px;
+    border: 1.5px solid rgba(255,255,255,0.38);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.4);
+  }
+  .lm-btn-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: #fff8e7;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  }
+  .lm-btn-sub {
+    font-size: 11px;
+    font-weight: 600;
+    color: #b4c8e8;
+    letter-spacing: 0.1px;
+  }
+
+  .resume-btn {
+    border: 1.5px solid rgba(167, 243, 208, 0.65);
+    border-radius: 16px;
+    background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+    box-shadow: 0 6px 18px rgba(21, 128, 61, 0.42), inset 0 1px 0 rgba(255,255,255,0.3);
+    font-family: var(--font-display);
+    font-size: 16px;
+    letter-spacing: 0.5px;
+    padding: 12px 14px;
+  }
+
+  /* Refined Bottom Footer Tabs */
+  .lm-tab {
+    background: var(--card-glass);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1.5px solid var(--card-border);
+    border-radius: 14px;
+    padding: 9px 6px 8px;
+    color: #f6e4b5;
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.12);
+    transition: transform 0.12s ease, border-color 0.14s ease;
+  }
+  .lm-tab:hover { border-color: rgba(255,232,163,0.75); }
+
+  /* Premium Tabletop Board Frame (Beveled Brass + Deep Drop Shadow) */
+  .board-frame {
+    border-radius: 14px;
+    padding: 5px;
+    background: linear-gradient(145deg, #f3d284 0%, #a87420 42%, #e8be66 74%, #7d5210 100%);
+    border: none;
+    box-shadow:
+      0 22px 44px rgba(0,0,0,0.62),
+      0 4px 10px rgba(0,0,0,0.4),
+      inset 0 1px 2px rgba(255,255,255,0.55);
+  }
+  #boardSvg {
+    border-radius: 9px;
+    background: var(--board-bg);
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08);
+  }
+
+  /* Refined Player Pods */
+  .lm-pod {
+    background: var(--card-glass);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(232, 191, 108, 0.28);
+    border-radius: 16px;
+    padding: 6px 8px;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.36), inset 0 1px 0 rgba(255,255,255,0.12);
+  }
+  .lm-pod.turn {
+    border-color: var(--brass-hi);
+    box-shadow: 0 0 0 2px rgba(245, 204, 106, 0.42), 0 0 22px rgba(245, 204, 106, 0.34);
+  }
+  .lm-badge {
+    border: 1.5px solid rgba(255,255,255,0.42);
+    border-radius: 12px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 3px 8px rgba(0,0,0,0.28);
+  }
+  .lm-badge-lbl {
+    font-family: var(--font-display);
+    font-size: 9.5px;
+    letter-spacing: 0.2px;
+  }
+
+  /* Tactile 3D Ivory Dice */
+  .lm-dice {
+    border-radius: 13px;
+    border: 1.5px solid #d7dde8;
+    background: linear-gradient(155deg, #ffffff 0%, #f1f4f9 65%, #d6deeb 100%);
+    box-shadow:
+      0 4px 0 #8d99ad,
+      0 8px 16px rgba(0,0,0,0.40),
+      inset 0 2px 3px #ffffff;
+  }
+  .lm-dice.ready {
+    border-color: #ffe8a3;
+    box-shadow:
+      0 0 0 2.5px rgba(255, 224, 130, 0.78),
+      0 4px 0 #a17118,
+      0 0 20px rgba(255, 214, 102, 0.65);
+  }
+  .d-pip {
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.45);
+  }
+
+  /* Mini Round Controls & Status Pill */
+  .mini-round {
+    border: 1.5px solid var(--card-border);
+    background: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.05));
+    color: var(--brass-hi);
+    box-shadow: 0 5px 12px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.2);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  .hint-pill {
+    font-family: var(--font-ui);
+    font-weight: 700;
+    font-size: 11.5px;
+    color: #f6e7c1;
+    background: var(--card-glass);
+    border: 1.5px solid var(--card-border);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    padding: 6px 14px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.28);
+  }
+
+  /* Refined Modals & Dialogs */
+  .lm-dialog {
+    background: linear-gradient(180deg, #163366 0%, #0b1c3a 100%);
+    border: 2px solid rgba(232, 191, 108, 0.68);
+    border-radius: 24px;
+    box-shadow: 0 26px 54px rgba(0,0,0,0.68), inset 0 1px 0 rgba(255,255,255,0.16);
+    padding: 18px;
+  }
+  .lm-dtitle {
+    font-family: var(--font-display);
+    font-size: 22px;
+    letter-spacing: 0.3px;
+    color: #ffe8a3;
+  }
+  .lm-close {
+    border: 1.5px solid rgba(255,255,255,0.5);
+    background: linear-gradient(180deg, #e11d48, #9f1239);
+    box-shadow: 0 3px 10px rgba(159, 18, 57, 0.45);
+  }
+  .cyan-btn {
+    border: 1.5px solid rgba(186, 230, 253, 0.72);
+    border-radius: 15px;
+    background: linear-gradient(180deg, #0ea5e9, #0369a1);
+    box-shadow: 0 4px 0 #074469, 0 8px 16px rgba(3, 105, 161, 0.32), inset 0 1px 0 rgba(255,255,255,0.35);
+    font-family: var(--font-display);
+    font-size: 18px;
+    letter-spacing: 0.5px;
+  }
+  .green-play-btn {
+    border: 1.5px solid rgba(187, 247, 208, 0.72);
+    border-radius: 15px;
+    background: linear-gradient(180deg, #22c55e, #15803d);
+    box-shadow: 0 4px 0 #0d5025, 0 8px 16px rgba(21, 128, 61, 0.34), inset 0 1px 0 rgba(255,255,255,0.32);
+    font-family: var(--font-display);
+    font-size: 19px;
+  }
+  .gold-back-btn {
+    border: 1.5px solid rgba(254, 240, 138, 0.72);
+    border-radius: 15px;
+    background: linear-gradient(180deg, #f5c85b, #b88218);
+    box-shadow: 0 4px 0 #704b08, inset 0 1px 0 rgba(255,255,255,0.35);
+    font-family: var(--font-display);
+  }
+  .pcount-btn {
+    font-family: var(--font-display);
+    border: 1.5px solid rgba(186,230,253,0.45);
+    border-radius: 13px;
+  }
+  .pcount-btn.sel {
+    border-color: rgba(255,232,163,0.9);
+  }
+  .callout {
+    font-family: var(--font-display);
+    letter-spacing: 0.5px;
+    background: linear-gradient(180deg, #ffeaa6, #d99726);
+    border: 2px solid #fffdf5;
+    color: #2b1800;
+    box-shadow: 0 12px 26px rgba(0,0,0,0.48);
+  }
+
+
+  /* ===== DICE SKINS (Ludo STAR / Parchisi STAR) ===== */
+  .lm-dice.d-gold {
+    background: linear-gradient(155deg, #fff3b0 0%, #eab308 55%, #a16207 100%);
+    border-color: #fef08a;
+    box-shadow: 0 4px 0 #713f12, 0 8px 16px rgba(0,0,0,0.42), inset 0 2px 3px rgba(255,255,255,0.65);
+  }
+  .lm-dice.d-gold .d-pip { background: #3b1d00; }
+  .lm-dice.d-gold .d-pip.hot { background: #991b1b; }
+
+  .lm-dice.d-obsidian {
+    background: linear-gradient(155deg, #334155 0%, #0f172a 70%, #020617 100%);
+    border-color: rgba(232, 191, 108, 0.72);
+    box-shadow: 0 4px 0 #020617, 0 8px 16px rgba(0,0,0,0.5), inset 0 1px 2px rgba(255,255,255,0.22);
+  }
+  .lm-dice.d-obsidian .d-pip { background: #ffe8a3; box-shadow: 0 0 5px rgba(255,232,163,0.65); }
+  .lm-dice.d-obsidian .d-pip.hot { background: #fb7185; box-shadow: 0 0 6px rgba(251,113,133,0.85); }
+
+  .lm-dice.d-ruby {
+    background: linear-gradient(155deg, #fb7185 0%, #e11d48 52%, #881337 100%);
+    border-color: #fecdd3;
+    box-shadow: 0 4px 0 #4c0519, 0 8px 16px rgba(0,0,0,0.45), inset 0 2px 3px rgba(255,255,255,0.45);
+  }
+  .lm-dice.d-ruby .d-pip { background: #ffffff; box-shadow: inset 0 1px 2px rgba(0,0,0,0.25); }
+  .lm-dice.d-ruby .d-pip.hot { background: #fef08a; }
+
+  .pin-shield {
+    position: absolute;
+    bottom: -3px;
+    left: -5px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #fde047, #ca8a04);
+    border: 1.5px solid #fff;
+    color: #2b1700;
+    font-size: 9px;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.45);
+  }
+
+  .quick-chat-row {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255,255,255,0.14);
+    width: 100%;
+  }
+  .qc-btn {
+    border: 1px solid rgba(255,232,163,0.45);
+    border-radius: 999px;
+    background: rgba(255,255,255,0.12);
+    color: #fef3c7;
+    font-family: var(--font-ui);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .qc-btn:active { background: rgba(255,232,163,0.35); transform: scale(0.95); }
+  .emoji-tray {
+    flex-direction: column;
+    border-radius: 18px;
+    padding: 8px 10px;
+    width: min(330px, 92vw);
+  }
+  .em-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+  }
+  .match-clock {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(255,232,163,0.16);
+    color: #ffe8a3;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+  }
+
+
+  /* ===== 2v2 TEAM UP & CAPTURE SHOCKWAVE ===== */
+  .team-pill {
+    position: absolute;
+    top: -8px;
+    left: -6px;
+    padding: 1px 5px;
+    border-radius: 999px;
+    font-size: 8.5px;
+    font-weight: 900;
+    color: #fff;
+    border: 1.5px solid #fff;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.45);
+    letter-spacing: 0.3px;
+  }
+  .team-pill.tA { background: #0284c7; }
+  .team-pill.tB { background: #e11d48; }
+
+  .shockwave-ring {
+    position: absolute;
+    width: 7%;
+    height: 7%;
+    transform: translate(-50%, -50%) scale(0.4);
+    border-radius: 50%;
+    border: 3px solid #ffe8a3;
+    box-shadow: 0 0 18px rgba(239, 68, 68, 0.9), inset 0 0 10px rgba(255, 232, 163, 0.7);
+    pointer-events: none;
+    z-index: 38;
+    animation: shockExpand 0.55s ease-out forwards;
+  }
+  @keyframes shockExpand {
+    0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(2.8); opacity: 0; }
+  }
+  .stats-mini-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin: 8px 0 4px;
+  }
+  .st-box {
+    background: rgba(5, 22, 48, 0.72);
+    border: 1px solid rgba(232, 191, 108, 0.32);
+    border-radius: 10px;
+    padding: 6px 4px;
+    text-align: center;
+  }
+  .st-val { font-family: var(--font-display); font-size: 16px; color: #ffe8a3; line-height: 1.1; }
+  .st-lbl { font-size: 9px; font-weight: 700; color: #b8cff5; text-transform: uppercase; letter-spacing: 0.3px; }
+
+
+  /* ===== 3D NATURAL ANIMATION & HUMAN-CRAFTED POLISH ===== */
+  .play-stage {
+    perspective: 1100px;
+  }
+  .board-frame {
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+    transform-style: preserve-3d;
+  }
+  body.view-3d .board-frame {
+    transform: rotateX(11deg) scale(0.985);
+    box-shadow:
+      0 30px 52px rgba(0,0,0,0.68),
+      0 10px 0 #6e470c,
+      0 14px 20px rgba(0,0,0,0.45),
+      inset 0 1px 2px rgba(255,255,255,0.6);
+  }
+  body.view-3d .pin {
+    filter: drop-shadow(0 6px 5px rgba(0,0,0,0.42));
+  }
+
+  /* Natural 3D Tumbling Dice Roll + Settle Bounce */
+  .lm-dice {
+    transform-style: preserve-3d;
+    transition: transform 0.22s cubic-bezier(0.22, 1.35, 0.36, 1), box-shadow 0.2s ease;
+  }
+  .lm-dice.rolling {
+    animation: diceTumble3D 0.38s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  }
+  @keyframes diceTumble3D {
+    0%   { transform: perspective(260px) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1.06); }
+    25%  { transform: perspective(260px) rotateX(68deg) rotateY(-42deg) rotateZ(18deg) scale(0.92) translateY(-6px); }
+    50%  { transform: perspective(260px) rotateX(142deg) rotateY(54deg) rotateZ(-14deg) scale(1.12) translateY(-10px); }
+    75%  { transform: perspective(260px) rotateX(235deg) rotateY(-30deg) rotateZ(22deg) scale(0.95) translateY(-4px); }
+    100% { transform: perspective(260px) rotateX(360deg) rotateY(0deg) rotateZ(0deg) scale(1.06); }
+  }
+  .lm-dice.land-bounce {
+    animation: diceLand 0.32s cubic-bezier(0.2, 1.5, 0.35, 1);
+  }
+  @keyframes diceLand {
+    0%   { transform: scale(1.22) translateY(-6px); }
+    55%  { transform: scale(0.93) translateY(2px); }
+    100% { transform: scale(1) translateY(0); }
+  }
+
+  /* Natural 3D Arc Jump for Token Movement */
+  .pin.hopping {
+    animation: pinArcJump 0.16s cubic-bezier(0.28, 0.85, 0.42, 1.15);
+    z-index: 34 !important;
+  }
+  @keyframes pinArcJump {
+    0%   { transform: translate(-50%, -52%) scale(1); }
+    45%  { transform: translate(-50%, -88%) scale(1.22); filter: drop-shadow(0 12px 7px rgba(0,0,0,0.32)); }
+    100% { transform: translate(-50%, -52%) scale(1); }
+  }
+
+  /* Subtle Breathing Studio Glow on Home Logo */
+  .home-logo {
+    animation: logoFloat 3.8s ease-in-out infinite;
+    filter: drop-shadow(0 14px 24px rgba(0,0,0,0.52));
+  }
+  @keyframes logoFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+
+  /* Smooth Spring Entrance for Every Modal */
+  .modal-bg.open .lm-dialog {
+    animation: dialogSpring 0.28s cubic-bezier(0.22, 1.28, 0.36, 1);
+  }
+  @keyframes dialogSpring {
+    0%   { transform: scale(0.86) translateY(16px); opacity: 0; }
+    100% { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  /* Tactile Press Feel on Buttons */
+  .lm-btn:active, .cyan-btn:active, .green-play-btn:active, .gold-back-btn:active, .lm-tab:active, .mini-round:active {
+    transition: transform 0.06s ease;
+  }
+
+  /* Clean Mode Tag Badges inside Home Menu */
+  .mode-chip {
+    display: inline-block;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(255, 232, 163, 0.16);
+    border: 1px solid rgba(255, 232, 163, 0.38);
+    color: #ffe8a3;
+    margin-right: 4px;
+  }
+
+
+  /* ===== REAL 6-SIDED 3D DICE CUBE ===== */
+  .lm-dice {
+    overflow: visible;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0;
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    perspective: 240px;
+  }
+  .lm-dice.ready {
+    animation: dPulse3d 1.05s ease-in-out infinite;
+    filter: drop-shadow(0 0 9px rgba(255, 224, 120, 0.85));
+  }
+  .lm-dice.dim { opacity: 0.45; }
+  .lm-dice.rolling { animation: none !important; }
+  .lm-dice.land-bounce { animation: none !important; }
+
+  @keyframes dPulse3d {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.09); }
+  }
+
+  .cube-scene {
+    width: 40px;
+    height: 40px;
+    perspective: 220px;
+    display: grid;
+    place-items: center;
+  }
+  .d-cube {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    transform-style: preserve-3d;
+    transition: transform 0.48s cubic-bezier(0.2, 1.32, 0.36, 1);
+  }
+  .d-cube.spinning {
+    transition: none;
+    animation: realCubeSpin 0.56s linear infinite;
+  }
+  @keyframes realCubeSpin {
+    0%   { transform: translateZ(-20px) translateY(0) rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+    25%  { transform: translateZ(-20px) translateY(-10px) rotateX(180deg) rotateY(115deg) rotateZ(22deg); }
+    50%  { transform: translateZ(-20px) translateY(-14px) rotateX(360deg) rotateY(240deg) rotateZ(-16deg); }
+    75%  { transform: translateZ(-20px) translateY(-8px) rotateX(540deg) rotateY(330deg) rotateZ(12deg); }
+    100% { transform: translateZ(-20px) translateY(0) rotateX(720deg) rotateY(360deg) rotateZ(0deg); }
+  }
+  .d-cube.settle {
+    animation: realCubeSettle 0.34s cubic-bezier(0.2, 1.45, 0.35, 1);
+  }
+  @keyframes realCubeSettle {
+    0%   { scale: 1.18; }
+    55%  { scale: 0.92; }
+    100% { scale: 1; }
+  }
+
+  .c-face {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    border-radius: 9px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    padding: 5px;
+    box-sizing: border-box;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: linear-gradient(145deg, #ffffff 0%, #f1f4f9 68%, #cfd8e8 100%);
+    border: 1.8px solid #cfd8e8;
+    box-shadow: inset 0 0 6px rgba(0,0,0,0.08), inset 0 2px 2px rgba(255,255,255,0.95);
+  }
+  .lm-dice.ready .c-face {
+    border-color: #ffe8a3;
+  }
+  .c-pip {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #1b2230;
+    align-self: center;
+    justify-self: center;
+    opacity: 0;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.5);
+  }
+  .c-pip.on { opacity: 1; }
+  .c-pip.hot { background: #dc2626; }
+
+  /* 6 Cube Faces (half-size = 20px) */
+  .cf-1 { transform: rotateY(0deg) translateZ(20px); }
+  .cf-6 { transform: rotateY(180deg) translateZ(20px); }
+  .cf-3 { transform: rotateY(90deg) translateZ(20px); }
+  .cf-4 { transform: rotateY(-90deg) translateZ(20px); }
+  .cf-5 { transform: rotateX(90deg) translateZ(20px); }
+  .cf-2 { transform: rotateX(-90deg) translateZ(20px); }
+
+  /* Dice Skins applied to all 6 3D faces */
+  .lm-dice.d-gold .c-face {
+    background: linear-gradient(155deg, #fff3b0 0%, #eab308 55%, #a16207 100%);
+    border-color: #fef08a;
+  }
+  .lm-dice.d-gold .c-pip { background: #3b1d00; }
+  .lm-dice.d-gold .c-pip.hot { background: #991b1b; }
+
+  .lm-dice.d-obsidian .c-face {
+    background: linear-gradient(155deg, #334155 0%, #0f172a 70%, #020617 100%);
+    border-color: rgba(232, 191, 108, 0.8);
+  }
+  .lm-dice.d-obsidian .c-pip { background: #ffe8a3; box-shadow: 0 0 5px rgba(255,232,163,0.7); }
+  .lm-dice.d-obsidian .c-pip.hot { background: #fb7185; box-shadow: 0 0 6px rgba(251,113,133,0.9); }
+
+  .lm-dice.d-ruby .c-face {
+    background: linear-gradient(155deg, #fb7185 0%, #e11d48 52%, #881337 100%);
+    border-color: #fecdd3;
+  }
+  .lm-dice.d-ruby .c-pip { background: #ffffff; box-shadow: inset 0 1px 2px rgba(0,0,0,0.25); }
+  .lm-dice.d-ruby .c-pip.hot { background: #fef08a; }
+
+  /* Slightly more breathing room in mobile bottom hint pill */
+  .hint-pill {
+    max-width: 62%;
+    font-size: 11px;
+    padding: 5px 10px;
+  }
+
+
+  /* ===== SILKY SMOOTH GOTI MOVEMENT (Persistent Nodes) ===== */
+  .pin {
+    transition: left 0.19s cubic-bezier(0.25, 0.88, 0.35, 1), top 0.19s cubic-bezier(0.25, 0.88, 0.35, 1);
+    will-change: left, top;
+  }
+  body.fast-mode .pin {
+    transition: left 0.105s cubic-bezier(0.25, 0.88, 0.35, 1), top 0.105s cubic-bezier(0.25, 0.88, 0.35, 1);
+  }
+  .pin.hopping {
+    animation: none !important;
+    z-index: 36 !important;
+  }
+  .pin.hopping svg {
+    animation: svgHopArc 0.19s cubic-bezier(0.3, 0.85, 0.45, 1);
+  }
+  body.fast-mode .pin.hopping svg {
+    animation-duration: 0.105s;
+  }
+  @keyframes svgHopArc {
+    0%   { transform: translateY(0) scale(1); }
+    45%  { transform: translateY(-13px) scale(1.22); filter: drop-shadow(0 12px 7px rgba(0,0,0,0.34)); }
+    100% { transform: translateY(0) scale(1); }
+  }
+
+</style>
+</head>
+<body>
+
+<div class="bg-tiles"></div>
+<canvas id="fxCanvas"></canvas>
+
+<!-- ===== 1. BRIGHT YELLOW SPLASH SCREEN ===== -->
+<section id="splashScreen" class="screen active">
+  <div class="splash-logo" id="splashLogoSlot"></div>
+  <div class="loader-dots" aria-label="Loading">
+    <span class="s-dot d1"></span>
+    <span class="s-dot d2"></span>
+    <span class="s-dot d3"></span>
+    <span class="s-dot d4"></span>
+  </div>
+</section>
+
+<!-- ===== 2. HOME SCREEN (LUDO MASTER 2) ===== -->
+<section id="homeScreen" class="screen">
+  <div class="lm-header">
+    <button class="gear-btn" id="btnSettingsHome" aria-label="Settings">⚙️</button>
+  </div>
+
+  <div class="home-body">
+    <div class="home-logo" id="homeLogoSlot"></div>
+
+    <div class="lm-menu">
+      <button class="resume-btn" id="btnResumeMatch">▶ RESUME SAVED MATCH</button>
+      <button class="lm-btn" id="btnVsComputer">
+        <span class="lm-btn-badge b1">
+          <svg viewBox="0 0 36 36" width="28" height="28"><rect x="4" y="6" width="28" height="19" rx="3" fill="#fff" stroke="#0b3b75" stroke-width="2"/><rect x="13" y="27" width="10" height="3" rx="1.5" fill="#fff"/><text x="18" y="19" text-anchor="middle" font-size="10" font-weight="900" fill="#0b3b75">AI</text></svg>
+        </span>
+        <span class="lm-btn-txt">
+          <span class="lm-btn-title">VS COMPUTER</span>
+          <span class="lm-btn-sub"><span class="mode-chip">SMART AI</span>2P · 3P · 4P Offline</span>
+        </span>
+      </button>
+
+      <button class="lm-btn" id="btnLocalMulti">
+        <span class="lm-btn-badge b2">
+          <svg viewBox="0 0 36 36" width="28" height="28"><circle cx="12" cy="13" r="5" fill="#fff"/><path d="M4 28c0-6 16-6 16 0" fill="#e81e25" stroke="#fff" stroke-width="1.5"/><circle cx="24" cy="13" r="5" fill="#fff"/><path d="M16 28c0-6 16-6 16 0" fill="#1890d5" stroke="#fff" stroke-width="1.5"/></svg>
+        </span>
+        <span class="lm-btn-txt">
+          <span class="lm-btn-title">LOCAL MULTIPLAYER</span>
+          <span class="lm-btn-sub"><span class="mode-chip">PASS &amp; PLAY</span>Same Device Friends</span>
+        </span>
+      </button>
+
+      <button class="lm-btn" id="btnQuickMatch">
+        <span class="lm-btn-badge b3">
+          <svg viewBox="0 0 36 36" width="26" height="26"><path d="M21 3L7 20h10l-2 13 14-17H19z" fill="#ffeb3b" stroke="#0c4d1e" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="lm-btn-txt">
+          <span class="lm-btn-title">QUICK MODE</span>
+          <span class="lm-btn-sub"><span class="mode-chip">2 TOKENS</span>Quick 3-Min Match</span>
+        </span>
+      </button>
+
+      <button class="lm-btn" id="btnMasterMode">
+        <span class="lm-btn-badge b4">
+          <svg viewBox="0 0 36 36" width="26" height="26"><path d="M4 26l4-14 7 7 3-11 3 11 7-7 4 14z" fill="#ffe67a" stroke="#6b0f35" stroke-width="1.5" stroke-linejoin="round"/><rect x="6" y="26" width="24" height="4" rx="2" fill="#f59e0b"/></svg>
+        </span>
+        <span class="lm-btn-txt">
+          <span class="lm-btn-title">MASTER &amp; RUSH</span>
+          <span class="lm-btn-sub"><span class="mode-chip">PRO RULES</span>Cut Gate · Rush · Flash</span>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <div class="lm-footer">
+    <button class="lm-tab" id="tabThemes"><span class="tico">🎨</span><span>THEMES</span></button>
+    <button class="lm-tab" id="tabRules"><span class="tico">📖</span><span>RULES</span></button>
+  </div>
+</section>
+
+<!-- ===== 3. GAMEPLAY SCREEN ===== -->
+<section id="gameScreen" class="screen">
+  <div class="play-stage">
+    <!-- Top Pods: Red (0) & Green (1) -->
+    <div class="pod-row top">
+      <div class="lm-pod left" id="pod-0"></div>
+      <div class="lm-pod right" id="pod-1"></div>
+    </div>
+
+    <!-- Crisp Ludo Master Board -->
+    <div class="board-frame" id="boardFrame">
+      <svg id="boardSvg" viewBox="0 0 150 150" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="tok-layer" id="tokLayer"></div>
+      <div class="callout" id="callout"></div>
+    </div>
+
+    <!-- Bottom Pods: Blue (3) & Yellow (2) -->
+    <div class="pod-row bottom">
+      <div class="lm-pod left" id="pod-3"></div>
+      <div class="lm-pod right" id="pod-2"></div>
+    </div>
+
+    <!-- Bottom Controls -->
+    <div class="game-bottom-wrap">
+      <div class="emoji-tray" id="emojiTray" aria-label="Quick Reactions">
+        <div class="em-row">
+          <button class="em-btn" data-em="😂">😂</button>
+          <button class="em-btn" data-em="🔥">🔥</button>
+          <button class="em-btn" data-em="😎">😎</button>
+          <button class="em-btn" data-em="😭">😭</button>
+          <button class="em-btn" data-em="😡">😡</button>
+          <button class="em-btn" data-em="👏">👏</button>
+          <button class="em-btn" data-em="🍀">🍀</button>
+        </div>
+        <div class="quick-chat-row">
+          <button class="qc-btn" data-em="Nice! 👏">Nice!</button>
+          <button class="qc-btn" data-em="Oops! 😅">Oops!</button>
+          <button class="qc-btn" data-em="Lucky 6! 🎲">Lucky 6!</button>
+          <button class="qc-btn" data-em="Good game!">GG!</button>
+        </div>
+      </div>
+      <div class="game-bottom-bar">
+        <button class="mini-round" id="btnBackInGame" aria-label="Back">↩</button>
+        <div class="hint-pill" id="gameHint">Tap glowing dice to roll</div>
+        <div class="game-right-btns">
+          <button class="mini-round" id="btnEmojiGame" aria-label="Emoji">😄</button>
+          <button class="mini-round" id="btnSoundGame" aria-label="Sound">🔊</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CHOOSE MODE POPUP (Step 1) ===== -->
+<div class="modal-bg" id="modeModal">
+  <div class="lm-dialog">
+    <div class="lm-dhead">
+      <h2 class="lm-dtitle">Choose Game Mode</h2>
+      <button class="lm-close" data-close="modeModal">✕</button>
+    </div>
+    <button class="cyan-btn" data-pickmode="classic">CLASSIC MODE</button>
+    <button class="cyan-btn" data-pickmode="quick">QUICK MODE</button>
+    <button class="cyan-btn" data-pickmode="master">MASTER (CUT GATE)</button>
+    <button class="cyan-btn" data-pickmode="rush">RUSH SCORE</button>
+    <button class="cyan-btn" data-pickmode="flash">FLASH (1ST CUT WINS)</button>
+    <button class="cyan-btn" data-pickmode="team" style="margin-bottom:4px;">2v2 TEAM UP</button>
+  </div>
+</div>
+
+<!-- ===== CHOOSE COLOR & NAME POPUP (Step 2) ===== -->
+<div class="modal-bg" id="setupModal">
+  <div class="lm-dialog">
+    <div class="lm-dhead">
+      <h2 class="lm-dtitle" id="setupTitle">Choose Color And Name</h2>
+      <button class="lm-close" data-close="setupModal">✕</button>
+    </div>
+    <div class="lm-seats" id="setupSeats"></div>
+    <div class="pcount-row" id="setupPCount">
+      <button class="pcount-btn sel" data-c="2">2P</button>
+      <button class="pcount-btn" data-c="3">3P</button>
+      <button class="pcount-btn" data-c="4">4P</button>
+    </div>
+    <div class="action-pair">
+      <button class="gold-back-btn" id="btnSetupBack" aria-label="Back">↩</button>
+      <button class="green-play-btn" id="btnSetupPlay">PLAY</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== THEMES POPUP ===== -->
+<div class="modal-bg" id="themesModal">
+  <div class="lm-dialog">
+    <div class="lm-dhead">
+      <h2 class="lm-dtitle">Themes &amp; Pins</h2>
+      <button class="lm-close" data-close="themesModal">✕</button>
+    </div>
+    <div style="font-size:11px;font-weight:900;color:#ffe67a;letter-spacing:0.6px;">BOARD THEME (FREE)</div>
+    <div class="t-grid" id="themeGrid">
+      <button class="t-opt" data-th="classic"><span class="t-sw" style="background:#0c4487"></span>Master Blue</button>
+      <button class="t-opt" data-th="emerald"><span class="t-sw" style="background:#0f5137"></span>Emerald</button>
+      <button class="t-opt" data-th="royal"><span class="t-sw" style="background:#321669"></span>Royal Purple</button>
+      <button class="t-opt" data-th="wood"><span class="t-sw" style="background:#542f16"></span>Classic Wood</button>
+    </div>
+    <div style="font-size:11px;font-weight:900;color:#ffe67a;letter-spacing:0.6px;">PIN STYLE (FREE)</div>
+    <div class="t-grid" id="skinGrid">
+      <button class="t-opt" data-sk="pin"><span class="t-sw" style="background:linear-gradient(145deg,#38bdf8,#0284c7);border-radius:10px;border:2px solid #fff"></span>Modern Puck</button>
+      <button class="t-opt" data-sk="crown"><span class="t-sw" style="background:radial-gradient(circle at 35% 30%,#fef08a,#b45309);border-radius:50%"></span>Crown Pawn</button>
+      <button class="t-opt" data-sk="star"><span class="t-sw" style="background:radial-gradient(circle at 35% 30%,#86efac,#15803d);border-radius:50%"></span>Star Pawn</button>
+      <button class="t-opt" data-sk="disc"><span class="t-sw" style="background:radial-gradient(circle at 35% 30%,#fda4af,#9f1239);border-radius:50%"></span>Gem Disc</button>
+    </div>
+    <div style="font-size:11px;font-weight:900;color:#ffe67a;letter-spacing:0.6px;">DICE STYLE (FREE)</div>
+    <div class="t-grid" id="diceGrid">
+      <button class="t-opt" data-dk="ivory"><span class="t-sw" style="background:linear-gradient(135deg,#fff,#cbd5e1)"></span>Ivory</button>
+      <button class="t-opt" data-dk="gold"><span class="t-sw" style="background:linear-gradient(135deg,#fef08a,#b45309)"></span>Royal Gold</button>
+      <button class="t-opt" data-dk="obsidian"><span class="t-sw" style="background:linear-gradient(135deg,#334155,#020617)"></span>Obsidian</button>
+      <button class="t-opt" data-dk="ruby"><span class="t-sw" style="background:linear-gradient(135deg,#fb7185,#881337)"></span>Ruby Red</button>
+    </div>
+    <button class="green-play-btn" data-close="themesModal" style="width:100%;">DONE</button>
+  </div>
+</div>
+
+<!-- ===== SETTINGS / PAUSE POPUP ===== -->
+<div class="modal-bg" id="settingsModal">
+  <div class="lm-dialog">
+    <div class="lm-dhead">
+      <h2 class="lm-dtitle" id="settingsTitle">Settings</h2>
+      <button class="lm-close" data-close="settingsModal">✕</button>
+    </div>
+    <div class="s-item"><span>Sound Effects</span><div class="sw on" id="swSound"></div></div>
+    <div class="s-item"><span>Vibration</span><div class="sw on" id="swVib"></div></div>
+    <div class="s-item"><span>Auto-Move Single Pin</span><div class="sw on" id="swAuto"></div></div>
+    <div class="s-item"><span>Three 6s Skip Turn</span><div class="sw on" id="swThree6"></div></div>
+    <div class="s-item"><span>Fast Start (6 in 1–4 Rolls)</span><div class="sw on" id="swFastStart"></div></div>
+    <div class="s-item"><span>Fair Random Dice</span><div class="sw on" id="swFairDice"></div></div>
+    <div class="s-item"><span>Turn Timer (15s)</span><div class="sw on" id="swTimer"></div></div>
+    <div class="s-item"><span>Fast Speed</span><div class="sw" id="swFast"></div></div>
+    <div class="s-item"><span>Blockade Pair Shield</span><div class="sw on" id="swBlockade"></div></div>
+    <div class="s-item"><span>3D Tabletop View</span><div class="sw" id="swView3d"></div></div>
+    <div class="s-item"><span>Bot Level</span><button class="pcount-btn sel" id="btnBotLvl" style="font-size:12px;padding:6px 12px;">Smart</button></div>
+    <div class="stats-mini-grid" id="settingsStats"></div>
+    <div class="action-pair" id="pauseBtns" style="display:none;margin-top:12px;">
+      <button class="gold-back-btn" id="btnPauseHome" style="font-size:13px;">HOME</button>
+      <button class="green-play-btn" id="btnPauseRestart" style="font-size:15px;">RESTART</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== RULES POPUP ===== -->
+<div class="modal-bg" id="rulesModal">
+  <div class="lm-dialog">
+    <div class="lm-dhead">
+      <h2 class="lm-dtitle">Game Rules</h2>
+      <button class="lm-close" data-close="rulesModal">✕</button>
+    </div>
+    <ul class="rules-ul">
+      <li><strong>Leave Base:</strong> Roll a <strong>6</strong> to place a pin onto your starting square.</li>
+      <li><strong>Bonus Turn:</strong> Rolling a <strong>6</strong>, capturing an opponent, or reaching Home gives an extra roll.</li>
+      <li><strong>Three 6s Rule:</strong> Three consecutive 6s skip your turn (toggleable in Settings).</li>
+      <li><strong>Safe Squares:</strong> Star squares and colored starting cells protect pins from capture.</li>
+      <li><strong>Classic:</strong> 4 pins per player — first to bring all 4 home wins.</li>
+      <li><strong>Quick:</strong> Fast 2-pin match.</li>
+      <li><strong>Master:</strong> Must capture at least 1 opponent pin before entering your colored home lane.</li>
+      <li><strong>Rush Score:</strong> +1 per step, +20 per capture, +50 per pin home; highest score wins!</li>
+      <li><strong>Flash (1st Cut):</strong> Ultra-fast duel — first player to capture 1 opponent pin wins instantly!</li>
+      <li><strong>Blockade Shield:</strong> When enabled, 2 same-color pins on one cell protect each other from capture.</li>
+      <li><strong>2v2 Team Up:</strong> Blue &amp; Green (Team A) vs Red &amp; Yellow (Team B). Teammates never cut each other; first team to bring all 8 pins home wins!</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===== VICTORY POPUP ===== -->
+<div class="modal-bg" id="victoryModal">
+  <div class="lm-dialog">
+    <div class="lm-dhead">
+      <h2 class="lm-dtitle">🏆 Match Complete</h2>
+    </div>
+    <div id="winHead" style="text-align:center;font-size:16px;font-weight:900;color:#ffe67a;margin-bottom:6px;"></div>
+    <div id="winMeta" style="text-align:center;font-size:11.5px;color:#b8cff5;margin-bottom:8px;font-weight:700;"></div>
+    <div class="podium-list" id="winPodium"></div>
+    <div class="action-pair">
+      <button class="gold-back-btn" id="btnWinHome" style="font-size:13px;">HOME</button>
+      <button class="green-play-btn" id="btnWinAgain" style="font-size:16px;">PLAY AGAIN</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  const STORE_KEY = "ludo_master_replica_v1";
+  const MATCH_KEY = "ludo_master_saved_match_v1";
+  const $ = id => document.getElementById(id);
+
+  function loadData() {
+    try { const r = localStorage.getItem(STORE_KEY); return r ? JSON.parse(r) : null; }
+    catch (_) { return null; }
+  }
+  function saveData() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify({ profile, settings, cfg })); }
+    catch (_) {}
+  }
+
+  /* ===== LOGO (Ludo Master Crown + 4 Pins) ===== */
+  function buildLogoSVG(darkStroke) {
+    const stroke = darkStroke ? "#1e1b4b" : "#06254d";
+    return `<svg viewBox="0 0 320 148">
+      <defs>
+        <linearGradient id="gYellow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fff8a8"/>
+          <stop offset="50%" stop-color="#ffd026"/>
+          <stop offset="100%" stop-color="#e08900"/>
+        </linearGradient>
+        <linearGradient id="gMaster" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="55%" stop-color="#e2f1ff"/>
+          <stop offset="100%" stop-color="#a6c8f0"/>
+        </linearGradient>
+      </defs>
+      <!-- 4 Colorful Pins -->
+      <g transform="translate(88,26) rotate(-26)">
+        <path d="M13 0 C20 0 26 6 26 13 C26 21 18 28 13 35 C8 28 0 21 0 13 C0 6 6 0 13 0 Z" fill="#16a944" stroke="#fff" stroke-width="2.6"/>
+        <circle cx="13" cy="11" r="4.5" fill="#fff" opacity="0.65"/>
+      </g>
+      <g transform="translate(206,18) rotate(26)">
+        <path d="M13 0 C20 0 26 6 26 13 C26 21 18 28 13 35 C8 28 0 21 0 13 C0 6 6 0 13 0 Z" fill="#1890d5" stroke="#fff" stroke-width="2.6"/>
+        <circle cx="13" cy="11" r="4.5" fill="#fff" opacity="0.65"/>
+      </g>
+      <g transform="translate(52,58) rotate(-32)">
+        <path d="M12 0 C19 0 24 5 24 12 C24 19 17 25 12 31 C7 25 0 19 0 12 C0 5 5 0 12 0 Z" fill="#e81e25" stroke="#fff" stroke-width="2.4"/>
+      </g>
+      <g transform="translate(242,50) rotate(32)">
+        <path d="M12 0 C19 0 24 5 24 12 C24 19 17 25 12 31 C7 25 0 19 0 12 C0 5 5 0 12 0 Z" fill="#f6ce0e" stroke="#fff" stroke-width="2.4"/>
+      </g>
+      <!-- Royal Crown -->
+      <path d="M122 46 L128 18 L146 31 L160 8 L174 31 L192 18 L198 46 Z" fill="#ffd026" stroke="#7a3e00" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="160" cy="8" r="4.2" fill="#e81e25" stroke="#fff" stroke-width="1.2"/>
+      <circle cx="128" cy="18" r="3.5" fill="#1890d5" stroke="#fff" stroke-width="1.1"/>
+      <circle cx="192" cy="18" r="3.5" fill="#16a944" stroke="#fff" stroke-width="1.1"/>
+      <rect x="124" y="44" width="72" height="9" rx="4.5" fill="#e08900" stroke="#7a3e00" stroke-width="2.2"/>
+      <!-- Wordmark -->
+      <text x="160" y="96" text-anchor="middle" font-size="60" font-weight="900" letter-spacing="2"
+            fill="url(#gYellow)" stroke="${stroke}" stroke-width="9" paint-order="stroke fill">LUDO</text>
+      <text x="160" y="132" text-anchor="middle" font-size="40" font-weight="900" letter-spacing="2.5"
+            fill="url(#gMaster)" stroke="${stroke}" stroke-width="8" paint-order="stroke fill">MASTER</text>
+    </svg>`;
+  }
+
+  /* ===== BOARD GEOMETRY ===== */
+  const MAIN_PATH = [
+    [1,6],[2,6],[3,6],[4,6],[5,6],
+    [6,5],[6,4],[6,3],[6,2],[6,1],[6,0],
+    [7,0],[8,0],
+    [8,1],[8,2],[8,3],[8,4],[8,5],
+    [9,6],[10,6],[11,6],[12,6],[13,6],[14,6],
+    [14,7],[14,8],
+    [13,8],[12,8],[11,8],[10,8],[9,8],
+    [8,9],[8,10],[8,11],[8,12],[8,13],[8,14],
+    [7,14],[6,14],
+    [6,13],[6,12],[6,11],[6,10],[6,9],
+    [5,8],[4,8],[3,8],[2,8],[1,8],[0,8],
+    [0,7],[0,6]
+  ];
+  const HOME_LANES = [
+    [[1,7],[2,7],[3,7],[4,7],[5,7]],
+    [[7,1],[7,2],[7,3],[7,4],[7,5]],
+    [[13,7],[12,7],[11,7],[10,7],[9,7]],
+    [[7,13],[7,12],[7,11],[7,10],[7,9]]
+  ];
+  const HOME_CENTER = [[6.45,7.5],[7.5,6.45],[8.55,7.5],[7.5,8.55]];
+  const BASE_SLOTS = [
+    [[1.9,1.9],[4.1,1.9],[1.9,4.1],[4.1,4.1]],
+    [[10.9,1.9],[13.1,1.9],[10.9,4.1],[13.1,4.1]],
+    [[10.9,10.9],[13.1,10.9],[10.9,13.1],[13.1,13.1]],
+    [[1.9,10.9],[4.1,10.9],[1.9,13.1],[4.1,13.1]]
+  ];
+  const START_IDX = [0, 13, 26, 39];
+  const SAFE_SET = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
+  const STAR_ONLY = new Set([8, 21, 34, 47]);
+  const HOME_PROG = 56;
+
+  const COLORS = [
+    { key: "red", name: "Red", fill: "#e81e25", dark: "#9c0e14" },
+    { key: "green", name: "Green", fill: "#16a944", dark: "#0b6d29" },
+    { key: "yellow", name: "Yellow", fill: "#f6ce0e", dark: "#b58d00" },
+    { key: "blue", name: "Blue", fill: "#1890d5", dark: "#0b568a" }
+  ];
+
+  /* ===== STATE ===== */
+  const saved = loadData();
+  const profile = Object.assign({
+    matches: 0,
+    wins: 0,
+    cuts: 0,
+    sixes: 0
+  }, saved && saved.profile ? saved.profile : {});
+
+  const settings = Object.assign({
+    sound: true,
+    vib: true,
+    auto: true,
+    three6: true,
+    fastStart: true,
+    fairDice: true,
+    timer: true,
+    fast: false,
+    blockade: true,
+    view3d: false,
+    botLvl: "smart"
+  }, saved && saved.settings ? saved.settings : {});
+
+  const cfg = Object.assign({
+    vsBot: true,
+    mode: "classic",
+    playerCount: 2,
+    theme: "classic",
+    skin: "pin",
+    diceSkin: "ivory",
+    seats: [
+      { name: "PLAYER 3", isBot: true },
+      { name: "PLAYER 2", isBot: true },
+      { name: "PLAYER 4", isBot: true },
+      { name: "PLAYER 1", isBot: false }
+    ]
+  }, saved && saved.cfg ? saved.cfg : {});
+
+  let game = null;
+  let timers = [];
+  let turnTimerIv = null;
+  let turnSecsLeft = 15;
+  let matchClockIv = null;
+  let audioCtx = null;
+  let fxRaf = null;
+  let particles = [];
+  let calloutTimer = null;
+
+  function wait(fn, ms) {
+    const id = setTimeout(() => { timers = timers.filter(x => x !== id); fn(); }, ms);
+    timers.push(id);
+    return id;
+  }
+  function clearTimers() {
+    timers.forEach(clearTimeout);
+    timers = [];
+    stopTurnTimer();
+    stopMatchClock();
+  }
+  function stopTurnTimer() {
+    if (turnTimerIv) { clearInterval(turnTimerIv); turnTimerIv = null; }
+  }
+  function fmtClock(sec) {
+    const m = Math.floor(sec / 60), s = sec % 60;
+    return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+  }
+  function startMatchClock() {
+    if (matchClockIv) clearInterval(matchClockIv);
+    matchClockIv = setInterval(() => {
+      if (!game || game.phase === "over" || $("settingsModal").classList.contains("open")) return;
+      game.elapsed = (game.elapsed || 0) + 1;
+      const cl = document.querySelector("#gameHint .match-clock");
+      if (cl) cl.textContent = fmtClock(game.elapsed);
+    }, 1000);
+  }
+  function stopMatchClock() {
+    if (matchClockIv) { clearInterval(matchClockIv); matchClockIv = null; }
+  }
+  function setHint(txt) {
+    const el = $("gameHint");
+    const t = game ? fmtClock(game.elapsed || 0) : "00:00";
+    el.innerHTML = esc(txt) + ` <span class="match-clock">${t}</span>`;
+  }
+  function saveMatch() {
+    try {
+      if (game && game.phase !== "over") localStorage.setItem(MATCH_KEY, JSON.stringify({ game, mode: cfg.mode }));
+      else localStorage.removeItem(MATCH_KEY);
+    } catch (_) {}
+    updateResumeBtn();
+  }
+  function clearSavedMatch() {
+    try { localStorage.removeItem(MATCH_KEY); } catch (_) {}
+    updateResumeBtn();
+  }
+  function updateResumeBtn() {
+    let has = false;
+    try { has = Boolean(localStorage.getItem(MATCH_KEY)); } catch (_) {}
+    const btn = $("btnResumeMatch");
+    if (btn) btn.classList.toggle("show", has);
+  }
+  function startTurnTimer() {
+    stopTurnTimer();
+    if (!game || !settings.timer || game.phase === "over" || game.phase === "rolling" || game.phase === "moving") return;
+    const p = curP();
+    if (!p || p.isBot) return;
+    turnSecsLeft = 15;
+    updateTimerBar();
+    turnTimerIv = setInterval(() => {
+      if (!game || game.phase === "over" || $("settingsModal").classList.contains("open")) return;
+      turnSecsLeft -= 0.25;
+      updateTimerBar();
+      if (turnSecsLeft > 0 && turnSecsLeft <= 4 && Math.abs(turnSecsLeft - Math.round(turnSecsLeft)) < 0.01) {
+        tone(760, 0.04, "sine", 0.03);
+      }
+      if (turnSecsLeft <= 0) {
+        stopTurnTimer();
+        if (game.phase === "roll") roll(p.idx);
+        else if (game.phase === "choose" && game.legal.length) {
+          movePin(p.idx, game.legal[0], game.die);
+        }
+      }
+    }, 250);
+  }
+  function updateTimerBar() {
+    if (!game) return;
+    const pct = Math.max(0, Math.min(100, (turnSecsLeft / 15) * 100));
+    const el = document.querySelector("#pod-" + curP().idx + " .turn-timer-fill");
+    if (el) {
+      el.style.width = pct + "%";
+      el.classList.toggle("warn", turnSecsLeft <= 5);
+    }
+  }
+  function teamOf(pIdx) { return (pIdx === 3 || pIdx === 1) ? 0 : 1; }
+  function isTeammate(a, b) { return Boolean(game && game.mode === "team" && a !== b && teamOf(a) === teamOf(b)); }
+  function shockwave(nx, ny) {
+    const layer = $("tokLayer");
+    const el = document.createElement("div");
+    el.className = "shockwave-ring";
+    el.style.left = (nx * 100) + "%";
+    el.style.top = (ny * 100) + "%";
+    layer.appendChild(el);
+    setTimeout(() => el.remove(), 580);
+  }
+  function renderStatsMini() {
+    const box = $("settingsStats");
+    if (!box) return;
+    const rate = profile.matches > 0 ? Math.round((profile.wins / profile.matches) * 100) : 0;
+    box.innerHTML = `
+      <div class="st-box"><div class="st-val">${profile.matches}</div><div class="st-lbl">Matches</div></div>
+      <div class="st-box"><div class="st-val">${profile.wins}</div><div class="st-lbl">Wins</div></div>
+      <div class="st-box"><div class="st-val">${rate}%</div><div class="st-lbl">Win Rate</div></div>
+    `;
+  }
+  function floatLabel(nx, ny, text) {
+    const layer = $("tokLayer");
+    const el = document.createElement("div");
+    el.className = "float-pts";
+    el.style.left = (nx * 100) + "%";
+    el.style.top = (ny * 100) + "%";
+    el.textContent = text;
+    layer.appendChild(el);
+    setTimeout(() => el.remove(), 980);
+  }
+  function popEmoji(pIdx, em) {
+    const pod = $("pod-" + pIdx);
+    if (!pod || !pod.classList.contains("turn") && pod.classList.contains("off")) return;
+    const old = pod.querySelector(".emoji-bubble");
+    if (old) old.remove();
+    const b = document.createElement("div");
+    b.className = "emoji-bubble";
+    b.textContent = em;
+    pod.appendChild(b);
+    tone(520, 0.06, "sine", 0.05, 780);
+    setTimeout(() => b.remove(), 1500);
+  }
+
+  /* ===== AUDIO ===== */
+  function getCtx() {
+    if (!settings.sound) return null;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
+    } catch (_) { return null; }
+  }
+  function tone(freq, dur, type = "sine", vol = 0.08, f2 = null) {
+    const ctx = getCtx();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, now);
+      if (f2 !== null) o.frequency.exponentialRampToValueAtTime(Math.max(45, f2), now + dur);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(vol, now + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(now); o.stop(now + dur + 0.02);
+    } catch (_) {}
+  }
+  const sfx = {
+    tap: () => tone(620, 0.05, "triangle", 0.06, 860),
+    roll: () => [0,60,120,185,255].forEach(d => wait(() => tone(190 + Math.random()*130, 0.04, "triangle", 0.09, 95), d)),
+    six: () => { tone(523,0.1,"triangle",0.09); wait(()=>tone(659,0.1,"triangle",0.09),80); wait(()=>tone(784,0.2,"triangle",0.11),160); },
+    step: () => tone(440, 0.05, "sine", 0.065, 670),
+    cut: () => { tone(280,0.14,"sawtooth",0.08,100); wait(()=>tone(523,0.1,"triangle",0.1,900),90); wait(()=>tone(1046,0.16,"triangle",0.09),180); },
+    home: () => [523,659,784,1046].forEach((f,i)=>wait(()=>tone(f,0.15,"triangle",0.095),i*75)),
+    win: () => [523,659,784,1046,784,1046,1318].forEach((f,i)=>wait(()=>tone(f,i===6?0.4:0.13,"triangle",0.1),i*100))
+  };
+  function vib(p) { if (settings.vib) try { navigator.vibrate && navigator.vibrate(p); } catch (_) {} }
+
+  /* ===== FX PARTICLES ===== */
+  function burst(nx, ny, col, count = 26) {
+    const r = $("boardFrame").getBoundingClientRect();
+    const cx = r.left + r.width * nx;
+    const cy = r.top + r.height * ny;
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count + Math.random() * 0.25;
+      const sp = 2.4 + Math.random() * 4.4;
+      particles.push({ x: cx, y: cy, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp, r: 3+Math.random()*4, life: 1, dec: 0.028+Math.random()*0.02, col: i%3===0?"#ffe67a":col, g: 0.12 });
+    }
+    fxLoop();
+  }
+  function confetti() {
+    const pal = ["#ffe67a", "#e81e25", "#16a944", "#1890d5", "#ffffff", "#e879f9"];
+    for (let i = 0; i < 100; i++) {
+      particles.push({ x: Math.random()*window.innerWidth, y: -20-Math.random()*200, vx: -2+Math.random()*4, vy: 2.3+Math.random()*3.5, r: 4+Math.random()*5, life: 1, dec: 0.0028, col: pal[i%pal.length], g: 0.02, cf: true, rot: Math.random()*6, vr: -0.15+Math.random()*0.3 });
+    }
+    fxLoop();
+  }
+  function fxLoop() {
+    if (fxRaf) return;
+    const c = $("fxCanvas"), ctx = c.getContext("2d");
+    const tick = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (c.width !== Math.round(window.innerWidth*dpr) || c.height !== Math.round(window.innerHeight*dpr)) {
+        c.width = Math.round(window.innerWidth*dpr); c.height = Math.round(window.innerHeight*dpr);
+        ctx.setTransform(dpr,0,0,dpr,0,0);
+      }
+      ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+      particles = particles.filter(p => p.life > 0 && p.y < window.innerHeight + 35);
+      for (const p of particles) {
+        p.x += p.vx; p.y += p.vy; p.vy += p.g; p.life -= p.dec;
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+        ctx.fillStyle = p.col;
+        if (p.cf) {
+          p.rot += p.vr;
+          ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+          ctx.fillRect(-p.r,-p.r*0.5,p.r*2,p.r); ctx.restore();
+        } else {
+          ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+      fxRaf = particles.length ? requestAnimationFrame(tick) : null;
+    };
+    fxRaf = requestAnimationFrame(tick);
+  }
+  function showCallout(txt) {
+    const el = $("callout");
+    el.textContent = txt; el.classList.add("show");
+    if (calloutTimer) clearTimeout(calloutTimer);
+    calloutTimer = setTimeout(() => el.classList.remove("show"), 1050);
+  }
+
+  /* ===== TOKEN SVG (Ludo Master Teardrop Pin) ===== */
+  function pinSVG(c, skin) {
+    if (skin === "crown") {
+      return `<svg viewBox="0 0 40 50">
+        <ellipse cx="20" cy="44.5" rx="13" ry="3.8" fill="rgba(0,0,0,0.36)"/>
+        <path d="M9 42 C9 35 13 30 15.5 23 L13 21.5 L13.5 19 L26.5 19 L27 21.5 L24.5 23 C27 30 31 35 31 42 Z" fill="${c.dark}" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M11.5 40.5 C12 34.8 15 30 17 24.5 L23 24.5 C25 30 28 34.8 28.5 40.5 Z" fill="${c.fill}"/>
+        <ellipse cx="20" cy="40.5" rx="9" ry="2.2" fill="#ffe8a3" opacity="0.4"/>
+        <path d="M10.5 19 L12 9 L16.8 13.5 L20 6.5 L23.2 13.5 L28 9 L29.5 19 Z" fill="#ffe266" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
+        <circle cx="20" cy="6.5" r="2.2" fill="#fffdf0"/>
+        <ellipse cx="15" cy="33" rx="1.6" ry="4" fill="#fff" opacity="0.32" transform="rotate(14 15 33)"/>
+      </svg>`;
+    }
+    if (skin === "star") {
+      return `<svg viewBox="0 0 40 50">
+        <ellipse cx="20" cy="44.5" rx="13" ry="3.8" fill="rgba(0,0,0,0.36)"/>
+        <path d="M8.5 42.5 C8.5 34.5 12.8 29 15.8 22.8 L12.5 21 L13 18.2 L27 18.2 L27.5 21 L24.2 22.8 C27.2 29 31.5 34.5 31.5 42.5 Z" fill="${c.dark}" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M11.5 40.8 C11.8 34.5 15 29.8 17.2 24.2 L22.8 24.2 C25 29.8 28.2 34.5 28.5 40.8 Z" fill="${c.fill}"/>
+        <circle cx="20" cy="13.5" r="9.8" fill="${c.fill}" stroke="#ffffff" stroke-width="2.4"/>
+        <path d="M20 7.5 L21.8 11.4 L26 11.8 L22.8 14.5 L23.7 18.6 L20 16.4 L16.3 18.6 L17.2 14.5 L14 11.8 L18.2 11.4 Z" fill="#ffe8a3" stroke="#fff" stroke-width="0.6"/>
+        <ellipse cx="15.5" cy="9.5" rx="2.6" ry="1.4" fill="#fff" opacity="0.62" transform="rotate(-28 15.5 9.5)"/>
+      </svg>`;
+    }
+    if (skin === "disc") {
+      return `<svg viewBox="0 0 40 48">
+        <ellipse cx="20" cy="39" rx="14.5" ry="4.8" fill="rgba(0,0,0,0.34)"/>
+        <circle cx="20" cy="25" r="15.5" fill="${c.dark}" stroke="#ffffff" stroke-width="2.6"/>
+        <circle cx="20" cy="22" r="13.5" fill="${c.fill}" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+        <polygon points="20,11 28.5,16.5 25.5,27 14.5,27 11.5,16.5" fill="rgba(255,255,255,0.22)" stroke="rgba(255,255,255,0.55)" stroke-width="1.2"/>
+        <circle cx="20" cy="21" r="4.8" fill="#ffffff" opacity="0.88"/>
+        <ellipse cx="14.2" cy="14" rx="4" ry="1.9" fill="#ffffff" opacity="0.58" transform="rotate(-32 14.2 14)"/>
+      </svg>`;
+    }
+    /* Default: Sleek Modern 3D Glass-Metal Puck (Neo Style) */
+    return `<svg viewBox="0 0 44 48">
+      <ellipse cx="22" cy="40.5" rx="14.5" ry="4.6" fill="rgba(0,0,0,0.38)"/>
+      <rect x="6" y="13" width="32" height="26" rx="16" fill="${c.dark}" stroke="#f8fafc" stroke-width="2.4"/>
+      <rect x="6" y="8" width="32" height="26" rx="16" fill="${c.fill}" stroke="#ffffff" stroke-width="2.2"/>
+      <ellipse cx="22" cy="21" rx="11.2" ry="9.2" fill="${c.dark}" opacity="0.28"/>
+      <ellipse cx="22" cy="20.4" rx="9.4" ry="7.6" fill="none" stroke="rgba(255,255,255,0.68)" stroke-width="1.6"/>
+      <ellipse cx="22" cy="20.4" rx="5.2" ry="4.2" fill="#ffffff" opacity="0.94"/>
+      <path d="M11 16.5 C13.5 11.2 21 9.2 29.5 11.5 C24.5 13 16.5 14 11 16.5 Z" fill="#ffffff" opacity="0.52"/>
+    </svg>`;
+  }
+
+  /* ===== BOARD SVG (Exact Ludo Master 2 Look) ===== */
+  function buildBoard() {
+    const S = 10, out = [];
+    const cell = (x, y, fill, st = "var(--board-grid)") =>
+      `<rect x="${x*S}" y="${y*S}" width="${S}" height="${S}" fill="${fill}" stroke="${st}" stroke-width="0.45"/>`;
+
+    MAIN_PATH.forEach(([x, y], i) => {
+      let fill = "var(--board-bg)";
+      if (i === 0) fill = COLORS[0].fill;
+      else if (i === 13) fill = COLORS[1].fill;
+      else if (i === 26) fill = COLORS[2].fill;
+      else if (i === 39) fill = COLORS[3].fill;
+      else if (STAR_ONLY.has(i)) fill = "var(--safe-tint)";
+      out.push(cell(x, y, fill));
+    });
+
+    HOME_LANES.forEach((lane, pIdx) => {
+      lane.forEach(([x, y]) => out.push(cell(x, y, COLORS[pIdx].fill, "rgba(255,255,255,0.6)")));
+    });
+
+    const arrow = (x, y, rot, col) =>
+      `<g transform="translate(${x*S+5},${y*S+5}) rotate(${rot})"><path d="M-2.2,-2 L2.5,0 L-2.2,2 L-1,0 Z" fill="${col}"/></g>`;
+    out.push(arrow(0, 7, 0, COLORS[0].fill), arrow(7, 0, 90, COLORS[1].fill), arrow(14, 7, 180, COLORS[2].fill), arrow(7, 14, 270, COLORS[3].fill));
+
+    // Corner Yards with 4 solid colored circles inside crisp white square
+    const yard = (x, y, pIdx) => {
+      const c = COLORS[pIdx];
+      out.push(`<rect x="${x*S}" y="${y*S}" width="60" height="60" fill="${c.fill}"/>`);
+      out.push(`<rect x="${x*S+7.5}" y="${y*S+7.5}" width="45" height="45" rx="5.5" fill="rgba(0,0,0,0.14)"/>`);
+      out.push(`<rect x="${x*S+8.5}" y="${y*S+8.5}" width="43" height="43" rx="4.5" fill="#fffdf9"/>`);
+      BASE_SLOTS[pIdx].forEach(([sx, sy]) => {
+        out.push(`<circle cx="${sx*S}" cy="${sy*S}" r="7.4" fill="rgba(0,0,0,0.08)"/>`);
+        out.push(`<circle cx="${sx*S}" cy="${sy*S}" r="6.6" fill="${c.fill}" stroke="#ffffff" stroke-width="1"/>`);
+        out.push(`<circle cx="${sx*S}" cy="${sy*S}" r="4.8" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="0.6"/>`);
+      });
+    };
+    yard(0, 0, 0); yard(9, 0, 1); yard(9, 9, 2); yard(0, 9, 3);
+
+    // Stars on all 8 safe squares
+    SAFE_SET.forEach(i => {
+      const [x, y] = MAIN_PATH[i];
+      const col = START_IDX.includes(i) ? "#ffffff" : "#8b98ad";
+      out.push(`<g transform="translate(${x*S+5},${y*S+5})"><path d="M0,-3.4 L0.95,-1.05 L3.4,-0.9 L1.5,0.8 L2.1,3.2 L0,1.8 L-2.1,3.2 L-1.5,0.8 L-3.4,-0.9 L-0.95,-1.05 Z" fill="${col}" stroke="rgba(0,0,0,0.18)" stroke-width="0.35"/></g>`);
+    });
+
+    // Center 4 Triangles
+    out.push(`<polygon points="60,60 60,90 75,75" fill="${COLORS[0].fill}" stroke="#fff" stroke-width="0.5"/>`);
+    out.push(`<polygon points="60,60 90,60 75,75" fill="${COLORS[1].fill}" stroke="#fff" stroke-width="0.5"/>`);
+    out.push(`<polygon points="90,60 90,90 75,75" fill="${COLORS[2].fill}" stroke="#fff" stroke-width="0.5"/>`);
+    out.push(`<polygon points="60,90 90,90 75,75" fill="${COLORS[3].fill}" stroke="#fff" stroke-width="0.5"/>`);
+    out.push(`<circle cx="75" cy="75" r="4.2" fill="#ffe8a3" stroke="#8f6218" stroke-width="0.8"/>`);
+    out.push(`<path d="M75,72 L75.9,74.1 L78.1,74.2 L76.4,75.6 L77,77.7 L75,76.5 L73,77.7 L73.6,75.6 L71.9,74.2 L74.1,74.1 Z" fill="#8f6218"/>`);
+
+    $("boardSvg").innerHTML = out.join("");
+  }
+
+  /* ===== UI SYNC ===== */
+  const DICE_MAP = { 1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8] };
+  const FACE_ROT = {
+    1: "translateZ(-20px) rotateX(0deg) rotateY(0deg)",
+    2: "translateZ(-20px) rotateX(90deg) rotateY(0deg)",
+    3: "translateZ(-20px) rotateY(-90deg) rotateX(0deg)",
+    4: "translateZ(-20px) rotateY(90deg) rotateX(0deg)",
+    5: "translateZ(-20px) rotateX(-90deg) rotateY(0deg)",
+    6: "translateZ(-20px) rotateY(180deg) rotateX(0deg)"
+  };
+  function facePips(n) {
+    const s = new Set(DICE_MAP[n] || [4]);
+    const hot = n === 1 || n === 6;
+    let p = "";
+    for (let i = 0; i < 9; i++) p += `<span class="c-pip${s.has(i) ? " on" + (hot ? " hot" : "") : ""}"></span>`;
+    return p;
+  }
+  function dieHTML(v, isRolling = false) {
+    const rot = FACE_ROT[v] || FACE_ROT[1];
+    const faces = [1, 2, 3, 4, 5, 6].map(n => `<div class="c-face cf-${n}">${facePips(n)}</div>`).join("");
+    return `<div class="cube-scene"><div class="d-cube${isRolling ? " spinning" : ""}" style="${isRolling ? "" : "transform:" + rot}">${faces}</div></div><span class="die-arrow">▼</span>`;
+  }
+  function esc(s) { return String(s).replace(/[&<>"']/g, ch => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[ch])); }
+  function activeSeatsFor(count) {
+    if (count === 2) return [3, 1];       // Ludo Master 2 style: Blue (bottom-left) vs Green (top-right)!
+    if (count === 3) return [3, 0, 1];    // Blue, Red, Green
+    return [3, 0, 1, 2];                  // All 4 clockwise starting from Blue
+  }
+
+  function applyTheme() {
+    document.body.className = [
+      cfg.theme === "classic" ? "" : "theme-" + cfg.theme,
+      settings.view3d ? "view-3d" : "",
+      settings.fast ? "fast-mode" : ""
+    ].filter(Boolean).join(" ");
+    document.querySelectorAll("#themeGrid .t-opt").forEach(b => b.classList.toggle("sel", b.dataset.th === cfg.theme));
+    document.querySelectorAll("#skinGrid .t-opt").forEach(b => b.classList.toggle("sel", b.dataset.sk === cfg.skin));
+    document.querySelectorAll("#diceGrid .t-opt").forEach(b => b.classList.toggle("sel", b.dataset.dk === cfg.diceSkin));
+  }
+
+  function syncSettings() {
+    $("swSound").classList.toggle("on", settings.sound);
+    $("swVib").classList.toggle("on", settings.vib);
+    $("swAuto").classList.toggle("on", settings.auto);
+    $("swThree6").classList.toggle("on", settings.three6);
+    $("swFastStart").classList.toggle("on", settings.fastStart);
+    $("swFairDice").classList.toggle("on", settings.fairDice);
+    $("swTimer").classList.toggle("on", settings.timer);
+    $("swFast").classList.toggle("on", settings.fast);
+    $("swBlockade").classList.toggle("on", settings.blockade);
+    $("swView3d").classList.toggle("on", settings.view3d);
+    $("btnSoundGame").textContent = settings.sound ? "🔊" : "🔇";
+    $("btnBotLvl").textContent = settings.botLvl === "easy" ? "Easy" : settings.botLvl === "medium" ? "Medium" : "Smart";
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    $(id).classList.add("active");
+  }
+  function openModal(id) {
+    $(id).classList.add("open");
+    if (id === "settingsModal") {
+      syncSettings();
+      renderStatsMini();
+      const inG = $("gameScreen").classList.contains("active");
+      $("settingsTitle").textContent = inG ? "Paused" : "Settings";
+      $("pauseBtns").style.display = inG ? "grid" : "none";
+    }
+  }
+  function closeModal(id) { $(id).classList.remove("open"); }
+
+  function renderSetupSeats() {
+    const act = new Set(activeSeatsFor(cfg.playerCount));
+    document.querySelectorAll("#setupPCount .pcount-btn").forEach(b => {
+      b.classList.toggle("sel", Number(b.dataset.c) === cfg.playerCount);
+    });
+    const order = [3, 1, 0, 2]; // Blue, Green, Red, Yellow (matches Ludo Master 2 order!)
+    $("setupSeats").innerHTML = "";
+    order.forEach(idx => {
+      const enabled = act.has(idx);
+      const seat = cfg.seats[idx];
+      const col = COLORS[idx];
+      const row = document.createElement("div");
+      row.className = "lm-seat" + (enabled ? "" : " off");
+      row.innerHTML = `
+        <span class="lm-check">${enabled?"✓":""}</span>
+        <span class="lm-sdot" style="background:${col.fill}"></span>
+        <input class="lm-sinput" type="text" maxlength="10" value="${esc(seat.name)}" ${enabled?"":"disabled"}>
+        <button class="lm-stype ${seat.isBot?"bot":""}" ${enabled?"":"disabled"}>${seat.isBot?"BOT":"HUMAN"}</button>
+      `;
+      row.querySelector("input").addEventListener("input", e => {
+        cfg.seats[idx].name = e.target.value.trim() || col.name;
+        saveData();
+      });
+      row.querySelector("button").addEventListener("click", () => {
+        if (!enabled) return;
+        sfx.tap();
+        cfg.seats[idx].isBot = !cfg.seats[idx].isBot;
+        saveData();
+        renderSetupSeats();
+      });
+      $("setupSeats").appendChild(row);
+    });
+  }
+
+  /* ===== MATCH LOGIC ===== */
+  function startMatch() {
+    closeModal("setupModal");
+    closeModal("victoryModal");
+    clearTimers();
+    getCtx();
+
+    const seats = cfg.mode === "team" ? [3, 0, 1, 2] : activeSeatsFor(cfg.playerCount);
+    const perP = cfg.mode === "quick" ? 2 : 4;
+    const players = [0,1,2,3].map(idx => {
+      const en = seats.includes(idx);
+      return {
+        idx, en,
+        name: cfg.seats[idx].name || COLORS[idx].name,
+        isBot: Boolean(cfg.seats[idx].isBot),
+        tokens: en ? Array.from({length: perP}, (_, id) => ({id, player: idx, prog: -1})) : [],
+        cuts: 0, score: 0, lastDie: 6, rollsNo6: 0, hist: [], finished: false, rank: 0
+      };
+    });
+
+    game = {
+      mode: cfg.mode, seats, perP, players,
+      turnPtr: 0, phase: "roll", die: 6, sixStreak: 0, legal: [], rankings: [], elapsed: 0, totalSixes: 0
+    };
+
+    profile.matches += 1;
+    saveData();
+
+    showScreen("gameScreen");
+    buildBoard();
+    renderGame();
+    saveMatch();
+    const p = curP();
+    startMatchClock();
+    setHint(p.isBot ? "Bot rolling…" : "Tap dice to roll");
+    showCallout(p.name.toUpperCase() + " TURN");
+    if (p.isBot) wait(() => roll(p.idx), settings.fast ? 340 : 620);
+    else startTurnTimer();
+  }
+
+  function curP() { return game.players[game.seats[game.turnPtr]]; }
+  function absIdx(pIdx, prog) { return (prog < 0 || prog > 50) ? -1 : (START_IDX[pIdx] + prog) % 52; }
+
+  function legalMoves(pIdx, val) {
+    const p = game.players[pIdx];
+    const res = [];
+    for (const t of p.tokens) {
+      if (t.prog === HOME_PROG) continue;
+      if (t.prog === -1) { if (val === 6) res.push(t.id); }
+      else {
+        const d = t.prog + val;
+        if (d > HOME_PROG) continue;
+        if (game.mode === "master" && d >= 51 && p.cuts < 1) continue;
+        res.push(t.id);
+      }
+    }
+    return res;
+  }
+
+  function roll(pIdx) {
+    if (!game || game.phase !== "roll" || pIdx !== curP().idx) return;
+    stopTurnTimer();
+    game.phase = "rolling";
+    sfx.roll();
+    vib(16);
+    renderPods();
+
+    const rollMs = settings.fast ? 340 : 580;
+    wait(() => {
+      if (!game || game.phase !== "rolling") return;
+      endRoll(pIdx);
+    }, rollMs);
+  }
+
+  function endRoll(pIdx) {
+    if (!game || game.phase !== "rolling") return;
+    const p = game.players[pIdx];
+    const inBase = p.tokens.filter(t => t.prog === -1).length;
+    let val = 1 + Math.floor(Math.random()*6);
+    const no6 = p.rollsNo6 || 0;
+    const allInBase = inBase === p.tokens.length;
+    if (game.sixStreak < 2 && val !== 6) {
+      if (settings.fastStart && allInBase) {
+        if (no6 >= 3) {
+          val = 6; // Guaranteed 6 by 4th roll so game starts fast!
+        } else {
+          const p6 = no6 === 2 ? 0.72 : no6 === 1 ? 0.46 : 0.28;
+          if (Math.random() < p6) val = 6;
+        }
+      } else if (!settings.fairDice && inBase > 0) {
+        if (no6 >= 3) val = 6;
+        else if (no6 === 2 && Math.random() < 0.40) val = 6;
+      }
+    }
+    game.die = val;
+    p.lastDie = val;
+    setTimeout(() => {
+      const cb = document.querySelector("#pod-" + pIdx + " .d-cube");
+      if (cb) {
+        cb.classList.remove("spinning", "settle");
+        cb.style.transform = FACE_ROT[val] || FACE_ROT[1];
+        void cb.offsetWidth;
+        cb.classList.add("settle");
+      }
+    }, 16);
+    if (!Array.isArray(p.hist)) p.hist = [];
+    p.hist.push(val);
+    if (p.hist.length > 3) p.hist.shift();
+    if (val === 6 && p.isBot && Math.random() < 0.45) popEmoji(pIdx, "🔥");
+
+    if (val === 6) {
+      p.rollsNo6 = 0;
+      game.sixStreak += 1;
+      profile.sixes += 1;
+      game.totalSixes = (game.totalSixes || 0) + 1;
+      saveData();
+      sfx.six();
+      vib([22,28,22]);
+    } else {
+      p.rollsNo6 = (p.rollsNo6 || 0) + 1;
+      game.sixStreak = 0;
+    }
+
+    if (settings.three6 && game.sixStreak >= 3) {
+      showCallout("THREE 6s! SKIP");
+      game.sixStreak = 0;
+      game.phase = "moving";
+      renderGame();
+      wait(() => nextTurn(false), 920);
+      return;
+    }
+
+    const leg = legalMoves(pIdx, val);
+    if (!leg.length) {
+      const gated = game.mode === "master" && p.cuts < 1 && p.tokens.some(t => t.prog >= 45 && t.prog <= 50);
+      setHint(gated ? "Capture 1 pin first!" : p.name + ": no move");
+      game.phase = "moving";
+      renderGame();
+      wait(() => nextTurn(false), 700);
+      return;
+    }
+
+    game.legal = leg;
+    game.phase = "choose";
+    renderGame();
+
+    if (p.isBot) {
+      wait(() => movePin(pIdx, pickBot(p, leg, val), val), settings.fast ? 220 : 420);
+    } else if (settings.auto && leg.length === 1) {
+      wait(() => movePin(pIdx, leg[0], val), settings.fast ? 150 : 270);
+    } else {
+      setHint("Move a pin (+" + val + ")");
+      startTurnTimer();
+    }
+  }
+
+  function pickBot(p, leg, val) {
+    if (settings.botLvl === "easy" || leg.length === 1) return leg[Math.floor(Math.random()*leg.length)];
+    let best = leg[0], bs = -9999;
+    for (const tid of leg) {
+      const t = p.tokens[tid];
+      let sc = 0;
+      if (t.prog === -1) sc += 58;
+      else {
+        const np = t.prog + val;
+        if (np === HOME_PROG) sc += 135;
+        else if (np >= 51) sc += 86 + np*0.5;
+        else {
+          const na = absIdx(p.idx, np), ca = absIdx(p.idx, t.prog);
+          if (!SAFE_SET.has(na)) { const oc = oppAt(p.idx, na); if (oc > 0) sc += 108 + oc*12; }
+          if (settings.botLvl === "smart") {
+            if (SAFE_SET.has(na)) sc += 32;
+            if (SAFE_SET.has(ca) && !SAFE_SET.has(na)) sc -= 12;
+            if (danger(p.idx, ca)) sc += 26;
+            if (!SAFE_SET.has(na) && danger(p.idx, na)) sc -= 36;
+          }
+          sc += np*0.58;
+        }
+      }
+      sc += Math.random()*4;
+      if (sc > bs) { bs = sc; best = tid; }
+    }
+    return best;
+  }
+  function oppAt(pIdx, a) {
+    let n = 0;
+    for (const p of game.players) if (p.en && p.idx !== pIdx && !isTeammate(pIdx, p.idx)) for (const t of p.tokens) if (t.prog>=0 && t.prog<=50 && absIdx(p.idx,t.prog)===a) n++;
+    return n;
+  }
+  function danger(pIdx, a) {
+    if (a < 0 || SAFE_SET.has(a)) return false;
+    for (const p of game.players) if (p.en && p.idx !== pIdx && !isTeammate(pIdx, p.idx)) for (const t of p.tokens) if (t.prog>=0 && t.prog<=50) {
+      const d = (a - absIdx(p.idx,t.prog) + 52) % 52;
+      if (d >= 1 && d <= 6) return true;
+    }
+    return false;
+  }
+
+  function movePin(pIdx, tid, val) {
+    if (!game || game.phase !== "choose" || !game.legal.includes(tid)) return;
+    const p = game.players[pIdx];
+    const t = p.tokens[tid];
+    stopTurnTimer();
+    game.legal = [];
+    game.phase = "moving";
+    renderGame();
+
+    if (t.prog === -1) {
+      t.prog = 0; p.score += 1;
+      sfx.step(); renderPins();
+      wait(() => finishMove(p, t, val, false), 190);
+      return;
+    }
+
+    let left = val;
+    const stepMs = settings.fast ? 115 : 205;
+    const hop = () => {
+      if (!game) return;
+      t.prog += 1; p.score += 1; left -= 1;
+      game.hoppingKey = p.idx + "_" + t.id;
+      sfx.step(); renderPins();
+      if (left > 0) {
+        wait(hop, stepMs);
+      } else {
+        wait(() => {
+          if (game) game.hoppingKey = null;
+          finishMove(p, t, val, t.prog === HOME_PROG);
+        }, stepMs);
+      }
+    };
+    hop();
+  }
+
+  function finishMove(p, t, val, gotHome) {
+    let extra = val === 6;
+
+    if (gotHome) {
+      p.score += 50;
+      const homeNow = p.tokens.filter(k => k.prog === HOME_PROG).length;
+      sfx.home(); vib([30,35,30]);
+      burst(0.5, 0.5, COLORS[p.idx].fill, 30);
+      showCallout("HOME! (" + homeNow + "/" + game.perP + ") +1 TURN");
+      floatLabel(0.5, 0.45, "+50 🏠");
+      if (p.isBot) popEmoji(p.idx, "🎉");
+      extra = true;
+    } else if (t.prog >= 0 && t.prog <= 50) {
+      const a = absIdx(p.idx, t.prog);
+      if (!SAFE_SET.has(a)) {
+        let hit = false;
+        let blocked = false;
+        for (const opp of game.players) {
+          if (!opp.en || opp.idx === p.idx || isTeammate(p.idx, opp.idx)) continue;
+          const oppOnCell = opp.tokens.filter(ot => ot.prog >= 0 && ot.prog <= 50 && absIdx(opp.idx, ot.prog) === a);
+          if (settings.blockade && oppOnCell.length >= 2) {
+            blocked = true;
+          } else if (oppOnCell.length === 1) {
+            oppOnCell[0].prog = -1;
+            hit = true;
+          }
+        }
+        if (blocked && !hit) {
+          const [bx, by] = MAIN_PATH[a];
+          floatLabel((bx+0.5)/15, (by+0.5)/15, "BLOCKED 🛡️");
+        }
+        if (hit) {
+          p.cuts += 1; p.score += 20; profile.cuts += 1; saveData();
+          sfx.cut(); vib([45,35,60]);
+          const [cx, cy] = MAIN_PATH[a];
+          burst((cx+0.5)/15, (cy+0.5)/15, COLORS[p.idx].fill, 28);
+          shockwave((cx+0.5)/15, (cy+0.5)/15);
+          const bf = $("boardFrame");
+          bf.classList.remove("shake"); void bf.offsetWidth; bf.classList.add("shake");
+          showCallout("CAPTURE! +1 TURN");
+          floatLabel((cx+0.5)/15, (cy+0.5)/15, "+20 ⚔️");
+          if (p.isBot) popEmoji(p.idx, "😎");
+          extra = true;
+        }
+      } else if (STAR_ONLY.has(a)) {
+        const [sx, sy] = MAIN_PATH[a];
+        floatLabel((sx+0.5)/15, (sy+0.5)/15, "SAFE 🛡️");
+      }
+    }
+
+    if (!p.finished && p.tokens.every(k => k.prog === HOME_PROG)) {
+      p.finished = true;
+      game.rankings.push(p.idx);
+      p.rank = game.rankings.length;
+      extra = false;
+      sfx.win(); confetti();
+      showCallout(p.name.toUpperCase() + " #" + p.rank + "!");
+    }
+
+    if (game.mode === "flash" && p.cuts >= 1) {
+      p.finished = true;
+      game.rankings = [p.idx, ...game.seats.filter(i => i !== p.idx).sort((a,b) => game.players[b].score - game.players[a].score)];
+      game.rankings.forEach((id, i) => game.players[id].rank = i + 1);
+      endMatch(); return;
+    }
+    if (game.mode === "team") {
+      const tA = [3, 1].every(i => game.players[i].finished);
+      const tB = [0, 2].every(i => game.players[i].finished);
+      if (tA || tB) {
+        const winTeam = tA ? [3, 1] : [0, 2];
+        const loseTeam = tA ? [0, 2] : [3, 1];
+        game.rankings = [...winTeam, ...loseTeam];
+        game.rankings.forEach((id, i) => game.players[id].rank = i + 1);
+        endMatch(); return;
+      }
+    }
+    const rem = game.seats.filter(i => !game.players[i].finished);
+    if ((game.mode === "rush" && game.rankings.length >= 1) || rem.length <= 1) {
+      if (rem.length === 1) {
+        const last = game.players[rem[0]];
+        last.finished = true; game.rankings.push(last.idx); last.rank = game.rankings.length;
+      }
+      endMatch(); return;
+    }
+
+    renderGame();
+    nextTurn(extra);
+  }
+
+  function nextTurn(keep) {
+    if (!game || game.phase === "over") return;
+    if (!keep || curP().finished) {
+      game.sixStreak = 0;
+      let tries = 0;
+      do { game.turnPtr = (game.turnPtr + 1) % game.seats.length; tries++; }
+      while (curP().finished && tries < 6);
+    }
+    game.phase = "roll";
+    game.legal = [];
+    renderGame();
+
+    saveMatch();
+    const p = curP();
+    if (p.isBot) {
+      setHint(p.name + " rolling…");
+      wait(() => roll(p.idx), settings.fast ? 260 : 460);
+    } else {
+      setHint(keep ? "Bonus turn! Roll" : "Tap dice to roll");
+      startTurnTimer();
+    }
+  }
+
+  function endMatch() {
+    stopTurnTimer();
+    stopMatchClock();
+    game.phase = "over";
+    clearSavedMatch();
+    renderGame();
+    const order = game.mode === "rush"
+      ? [...game.seats].sort((a,b) => game.players[b].score - game.players[a].score)
+      : [...game.rankings];
+    const w = game.players[order[0]];
+    if (!w.isBot) {
+      profile.wins += 1;
+      saveData();
+    }
+    const totalCuts = game.seats.reduce((acc, id) => acc + game.players[id].cuts, 0);
+    $("winHead").innerHTML = game.mode === "team"
+      ? `<span style="color:#ffe8a3">♛ Team ${teamOf(w.idx)===0?"A (Blue & Green)":"B (Red & Yellow)"}</span> won!`
+      : `<span style="color:${COLORS[w.idx].fill}">♛ ${esc(w.name)}</span> won 1st Place!`;
+    $("winMeta").textContent = `Time: ${fmtClock(game.elapsed || 0)} • Total 6s: ${game.totalSixes || 0} • Captures: ${totalCuts}`;
+    const medals = ["🥇","🥈","🥉","4️⃣"];
+    $("winPodium").innerHTML = order.map((idx, i) => {
+      const p = game.players[idx];
+      return `<div class="pod-win ${i===0?"first":""}">
+        <span style="font-size:20px;width:26px;text-align:center;">${medals[i]||"#"+(i+1)}</span>
+        <span class="lm-sdot" style="background:${COLORS[idx].fill}"></span>
+        <div style="flex:1;">
+          <div style="font-size:13.5px;font-weight:900;">${esc(p.name)}</div>
+          <div style="font-size:11px;color:#b8cff5;">Captures: ${p.cuts} • Score: ${p.score}</div>
+        </div>
+      </div>`;
+    }).join("");
+    confetti();
+    openModal("victoryModal");
+  }
+
+  /* ===== RENDERERS ===== */
+  function renderGame() { if (!game) return; renderPods(); renderPins(); }
+
+  function renderPods() {
+    const cur = curP();
+    [0,1,2,3].forEach(idx => {
+      const el = $("pod-" + idx);
+      const p = game.players[idx];
+      const c = COLORS[idx];
+      const isRight = idx === 1 || idx === 2;
+      const isTurn = cur.idx === idx && game.phase !== "over";
+      el.className = "lm-pod" + (isRight?" right":" left") + (!p.en?" off":"") + (isTurn?" turn":"");
+      if (!p.en) { el.innerHTML = ""; return; }
+
+      const canRoll = isTurn && game.phase === "roll" && !p.isBot;
+      const rolling = isTurn && game.phase === "rolling";
+      const dkCls = cfg.diceSkin && cfg.diceSkin !== "ivory" ? " d-" + cfg.diceSkin : "";
+      const dCls = "lm-dice" + dkCls + (canRoll?" ready":"") + (rolling?" rolling":"") + (!isTurn?" dim":"");
+      const rk = p.finished ? `<span class="rank-tag">#${p.rank}</span>` : "";
+      const tmBadge = game.mode === "team" ? `<span class="team-pill ${teamOf(idx)===0?"tA":"tB"}">${teamOf(idx)===0?"T-A":"T-B"}</span>` : "";
+      const homeCnt = p.tokens.filter(k => k.prog === HOME_PROG).length;
+      const stat = game.mode === "rush" ? `🏠${homeCnt}/${game.perP} ★${p.score}` : `🏠${homeCnt}/${game.perP} ⚔${p.cuts}`;
+      const strip = isTurn && settings.three6 ? `<div class="six-strip">${[0,1,2].map(k=>`<span class="sx${k<game.sixStreak?" on":""}"></span>`).join("")}</div>` : "";
+
+      el.innerHTML = `
+        <div class="lm-badge" style="background:linear-gradient(180deg,${c.fill},${c.dark});">
+          ${tmBadge}${rk}
+          <span class="lm-badge-lbl">${esc(p.name)}</span>
+          <span class="lm-badge-stat">${stat}</span>
+          ${strip}
+          ${(p.hist && p.hist.length) ? `<div class="roll-hist">${p.hist.map(v=>`<span class="rh-dot${v===6?" six":""}">${v}</span>`).join("")}</div>` : ""}
+        </div>
+        <button class="${dCls}" aria-label="Roll ${c.name} Dice">${dieHTML(p.lastDie, rolling)}</button>
+        <div class="turn-timer-track"><div class="turn-timer-fill"></div></div>
+      `;
+      const btn = el.querySelector("button");
+      if (canRoll) btn.addEventListener("click", () => roll(idx));
+    });
+  }
+
+  function pinXY(t) {
+    if (t.prog === -1) return BASE_SLOTS[t.player][t.id];
+    if (t.prog === HOME_PROG) return HOME_CENTER[t.player];
+    if (t.prog >= 51) { const [x,y] = HOME_LANES[t.player][t.prog-51]; return [x+0.5, y+0.5]; }
+    const [x,y] = MAIN_PATH[absIdx(t.player, t.prog)];
+    return [x+0.5, y+0.5];
+  }
+
+  function renderPins() {
+    const layer = $("tokLayer");
+    const curIdx = curP().idx;
+    const activeKeys = new Set();
+
+    // Update transient overlays (destination rings & home count badges) without wiping pins
+    layer.querySelectorAll(".dest-ring, .home-cnt-badge").forEach(n => n.remove());
+
+    const groups = new Map();
+    for (const p of game.players) if (p.en) for (const t of p.tokens) {
+      if (t.prog === HOME_PROG) continue;
+      const k = t.prog===-1 ? `b_${p.idx}_${t.id}` : t.prog>=51 ? `l_${p.idx}_${t.prog}` : `a_${absIdx(p.idx,t.prog)}`;
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(t);
+    }
+
+    const OFF = [[[0,0]], [[-0.2,-0.06],[0.2,0.08]], [[-0.22,-0.14],[0.22,-0.14],[0,0.18]], [[-0.22,-0.18],[0.22,-0.18],[-0.22,0.18],[0.22,0.18]]];
+    groups.forEach(list => {
+      const pre = OFF[Math.min(list.length,4)-1];
+      list.forEach((t, i) => {
+        const pinKey = t.player + "_" + t.id;
+        activeKeys.add(pinKey);
+        const [bx, by] = pinXY(t);
+        const [ox, oy] = pre[i] || [0,0];
+        const mov = game.phase === "choose" && t.player === curIdx && !curP().isBot && game.legal.includes(t.id);
+        const isHop = game.hoppingKey === pinKey;
+        const sameColorCnt = list.filter(x => x.player === t.player).length;
+        const shielded = settings.blockade && sameColorCnt >= 2 && t.prog >= 0 && t.prog <= 50 && i === list.length - 1;
+        const badgeCnt = (list.length > 1 && i === list.length - 1 && t.prog >= 0 && t.prog <= 55) ? String(list.length) : "";
+
+        let el = layer.querySelector(`.pin[data-pin="${pinKey}"]`);
+        const isNew = !el;
+        if (isNew) {
+          el = document.createElement("div");
+          el.setAttribute("data-pin", pinKey);
+          el.setAttribute("data-skin", cfg.skin);
+          el.innerHTML = pinSVG(COLORS[t.player], cfg.skin);
+          layer.appendChild(el);
+        } else if (el.getAttribute("data-skin") !== cfg.skin) {
+          el.setAttribute("data-skin", cfg.skin);
+          el.innerHTML = pinSVG(COLORS[t.player], cfg.skin);
+        }
+
+        // Update stack count & shield badges cleanly without replacing the SVG
+        const oldCnt = el.querySelector(".pin-cnt");
+        if (badgeCnt) {
+          if (oldCnt) oldCnt.textContent = badgeCnt;
+          else { const sp = document.createElement("span"); sp.className = "pin-cnt"; sp.textContent = badgeCnt; el.appendChild(sp); }
+        } else if (oldCnt) oldCnt.remove();
+
+        const oldSh = el.querySelector(".pin-shield");
+        if (shielded) {
+          if (!oldSh) { const sh = document.createElement("span"); sh.className = "pin-shield"; sh.title = "Shielded Pair"; sh.textContent = "🛡"; el.appendChild(sh); }
+        } else if (oldSh) oldSh.remove();
+
+        // Update classes smoothly (re-trigger hop animation on SVG cleanly)
+        const nextCls = "pin" + (mov ? " movable" : "") + (isHop ? " hopping" : "");
+        if (el.className !== nextCls) {
+          el.className = nextCls;
+        } else if (isHop) {
+          const svg = el.querySelector("svg");
+          if (svg) { svg.style.animation = "none"; void svg.offsetWidth; svg.style.animation = ""; }
+        }
+
+        el.style.left = ((bx+ox)/15)*100 + "%";
+        el.style.top = ((by+oy)/15)*100 + "%";
+        el.style.zIndex = isHop ? "36" : mov ? "28" : String(8 + Math.round(by*10)%10);
+
+        el.onclick = mov ? () => movePin(t.player, t.id, game.die) : null;
+      });
+    });
+
+    // Remove finished/home tokens smoothly
+    layer.querySelectorAll(".pin[data-pin]").forEach(node => {
+      if (!activeKeys.has(node.getAttribute("data-pin"))) node.remove();
+    });
+
+    if (game.phase === "choose" && !curP().isBot && game.legal.length > 0) {
+      const shownDest = new Set();
+      game.legal.forEach(tid => {
+        const tok = curP().tokens[tid];
+        const nextProg = tok.prog === -1 ? 0 : tok.prog + game.die;
+        if (nextProg < 0 || nextProg > HOME_PROG) return;
+        const [dx, dy] = pinXY({ player: tok.player, id: tok.id, prog: nextProg });
+        const key = dx.toFixed(1) + "_" + dy.toFixed(1);
+        if (shownDest.has(key)) return;
+        shownDest.add(key);
+        let isCut = false;
+        if (nextProg >= 0 && nextProg <= 50) {
+          const na = absIdx(tok.player, nextProg);
+          if (!SAFE_SET.has(na) && oppAt(tok.player, na) > 0) isCut = true;
+        }
+        const dr = document.createElement("div");
+        dr.className = "dest-ring" + (isCut ? " cut-warn" : "");
+        dr.style.left = (dx / 15) * 100 + "%";
+        dr.style.top = (dy / 15) * 100 + "%";
+        layer.appendChild(dr);
+      });
+    }
+
+    for (const p of game.players) {
+      if (!p.en) continue;
+      const hCnt = p.tokens.filter(k => k.prog === HOME_PROG).length;
+      if (hCnt > 0) {
+        const [hx, hy] = HOME_CENTER[p.idx];
+        const hb = document.createElement("div");
+        hb.className = "home-cnt-badge";
+        hb.style.left = (hx / 15) * 100 + "%";
+        hb.style.top = (hy / 15) * 100 + "%";
+        hb.style.background = COLORS[p.idx].dark;
+        hb.textContent = String(hCnt);
+        layer.appendChild(hb);
+      }
+    }
+  }
+
+  /* ===== EVENTS ===== */
+  function openFlow(vsBot, presetMode = null) {
+    sfx.tap();
+    cfg.vsBot = vsBot;
+    if (vsBot) {
+      cfg.seats[3] = { name: "PLAYER 1", isBot: false };
+      cfg.seats[1] = { name: "COMPUTER", isBot: true };
+      cfg.seats[0] = { name: "BOT RED", isBot: true };
+      cfg.seats[2] = { name: "BOT YEL", isBot: true };
+    } else {
+      cfg.seats[3] = { name: "PLAYER 1", isBot: false };
+      cfg.seats[1] = { name: "PLAYER 2", isBot: false };
+      cfg.seats[0] = { name: "PLAYER 3", isBot: false };
+      cfg.seats[2] = { name: "PLAYER 4", isBot: false };
+    }
+    saveData();
+    if (presetMode) {
+      cfg.mode = presetMode;
+      renderSetupSeats();
+      openModal("setupModal");
+    } else {
+      openModal("modeModal");
+    }
+  }
+
+  function bind() {
+    $("btnVsComputer").addEventListener("click", () => openFlow(true));
+    $("btnLocalMulti").addEventListener("click", () => openFlow(false));
+    $("btnQuickMatch").addEventListener("click", () => openFlow(true, "quick"));
+    $("btnMasterMode").addEventListener("click", () => openFlow(true, "master"));
+
+    document.querySelectorAll("[data-pickmode]").forEach(b => {
+      b.addEventListener("click", () => {
+        sfx.tap();
+        cfg.mode = b.dataset.pickmode;
+        if (cfg.mode === "team") cfg.playerCount = 4;
+        saveData();
+        closeModal("modeModal");
+        renderSetupSeats();
+        openModal("setupModal");
+      });
+    });
+
+    document.querySelectorAll("#setupPCount .pcount-btn").forEach(b => {
+      b.addEventListener("click", () => {
+        sfx.tap();
+        cfg.playerCount = Number(b.dataset.c);
+        saveData();
+        renderSetupSeats();
+      });
+    });
+
+    $("btnSetupBack").addEventListener("click", () => { sfx.tap(); closeModal("setupModal"); openModal("modeModal"); });
+    $("btnSetupPlay").addEventListener("click", startMatch);
+
+    $("tabThemes").addEventListener("click", () => { sfx.tap(); openModal("themesModal"); });
+    $("tabRules").addEventListener("click", () => { sfx.tap(); openModal("rulesModal"); });
+    $("btnSettingsHome").addEventListener("click", () => { sfx.tap(); openModal("settingsModal"); });
+    $("btnBackInGame").addEventListener("click", () => { sfx.tap(); openModal("settingsModal"); });
+
+    const toggleSound = () => { settings.sound = !settings.sound; saveData(); syncSettings(); if (settings.sound) sfx.tap(); };
+    $("swSound").addEventListener("click", toggleSound);
+    $("btnSoundGame").addEventListener("click", toggleSound);
+    $("swVib").addEventListener("click", () => { settings.vib = !settings.vib; saveData(); syncSettings(); });
+    $("swAuto").addEventListener("click", () => { settings.auto = !settings.auto; saveData(); syncSettings(); });
+    $("swThree6").addEventListener("click", () => { settings.three6 = !settings.three6; saveData(); syncSettings(); });
+    $("swFastStart").addEventListener("click", () => { settings.fastStart = !settings.fastStart; saveData(); syncSettings(); });
+    $("swFairDice").addEventListener("click", () => { settings.fairDice = !settings.fairDice; saveData(); syncSettings(); });
+    $("swTimer").addEventListener("click", () => { settings.timer = !settings.timer; saveData(); syncSettings(); if (settings.timer) startTurnTimer(); else stopTurnTimer(); });
+    $("swFast").addEventListener("click", () => { settings.fast = !settings.fast; saveData(); syncSettings(); applyTheme(); });
+
+    $("btnResumeMatch").addEventListener("click", () => {
+      try {
+        const raw = localStorage.getItem(MATCH_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.game) return;
+        sfx.tap();
+        clearTimers();
+        game = parsed.game;
+        if (parsed.mode) cfg.mode = parsed.mode;
+        showScreen("gameScreen");
+        buildBoard();
+        renderGame();
+        const p = curP();
+        startMatchClock();
+        setHint(p.isBot ? "Bot rolling…" : "Tap dice to roll");
+        showCallout("MATCH RESUMED");
+        if (p.isBot) wait(() => roll(p.idx), 450);
+        else startTurnTimer();
+      } catch (_) { clearSavedMatch(); }
+    });
+
+    $("btnEmojiGame").addEventListener("click", e => {
+      e.stopPropagation();
+      sfx.tap();
+      $("emojiTray").classList.toggle("open");
+    });
+    document.querySelectorAll("#emojiTray .em-btn, #emojiTray .qc-btn").forEach(b => {
+      b.addEventListener("click", e => {
+        e.stopPropagation();
+        $("emojiTray").classList.remove("open");
+        if (!game) return;
+        const target = !curP().isBot ? curP().idx : game.seats.find(i => !game.players[i].isBot) ?? curP().idx;
+        popEmoji(target, b.dataset.em);
+      });
+    });
+    document.addEventListener("click", () => { $("emojiTray").classList.remove("open"); });
+    $("btnBotLvl").addEventListener("click", () => {
+      const o = ["easy","medium","smart"];
+      settings.botLvl = o[(o.indexOf(settings.botLvl)+1)%o.length];
+      saveData(); syncSettings();
+    });
+
+    document.querySelectorAll("#themeGrid .t-opt").forEach(b => {
+      b.addEventListener("click", () => { sfx.tap(); cfg.theme = b.dataset.th; applyTheme(); saveData(); if (game) buildBoard(); });
+    });
+    document.querySelectorAll("#skinGrid .t-opt").forEach(b => {
+      b.addEventListener("click", () => { sfx.tap(); cfg.skin = b.dataset.sk; applyTheme(); saveData(); if (game) renderPins(); });
+    });
+    document.querySelectorAll("#diceGrid .t-opt").forEach(b => {
+      b.addEventListener("click", () => { sfx.tap(); cfg.diceSkin = b.dataset.dk; applyTheme(); saveData(); if (game) renderPods(); });
+    });
+    $("swBlockade").addEventListener("click", () => { settings.blockade = !settings.blockade; saveData(); syncSettings(); if (game) renderPins(); });
+    $("swView3d").addEventListener("click", () => { settings.view3d = !settings.view3d; saveData(); syncSettings(); applyTheme(); });
+
+    $("btnPauseHome").addEventListener("click", () => { closeModal("settingsModal"); saveMatch(); clearTimers(); showScreen("homeScreen"); updateResumeBtn(); });
+    $("btnPauseRestart").addEventListener("click", () => { closeModal("settingsModal"); startMatch(); });
+    $("btnWinHome").addEventListener("click", () => { closeModal("victoryModal"); clearTimers(); showScreen("homeScreen"); });
+    $("btnWinAgain").addEventListener("click", startMatch);
+
+    document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => { sfx.tap(); closeModal(b.dataset.close); }));
+    document.querySelectorAll(".modal-bg").forEach(bg => bg.addEventListener("click", e => {
+      if (e.target === bg && bg.id !== "victoryModal") bg.classList.remove("open");
+    }));
+
+    document.addEventListener("keydown", e => {
+      if (e.code === "Space" && $("gameScreen").classList.contains("active") && game && game.phase === "roll" && !curP().isBot) {
+        e.preventDefault(); roll(curP().idx);
+      }
+    });
+  }
+
+  /* ===== INIT ===== */
+  $("splashLogoSlot").innerHTML = buildLogoSVG(true);
+  $("homeLogoSlot").innerHTML = buildLogoSVG(false);
+  applyTheme();
+  syncSettings();
+  updateResumeBtn();
+  bind();
+
+  // Snappy yellow splash screen -> Home
+  wait(() => showScreen("homeScreen"), 1150);
+})();
+</script>
+</body>
+</html>
